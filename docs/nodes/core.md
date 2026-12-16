@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Core`
 
-> 17 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 17 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Core toon-shading primitives: the step/threshold calculation, halftone dot patterns, outlines, the specular family (core / dot / glossy / metal / reflective), rim light, and emission masking. These are the low-level building blocks that the higher-level builders (`Make Toon`, `LS Cherry Main Controller`) are assembled from. Most accept a shader stream and return a modified shader stream, so they can be chained.
 

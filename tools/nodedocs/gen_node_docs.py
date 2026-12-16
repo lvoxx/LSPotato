@@ -377,7 +377,7 @@ def build_header(doc, count):
     if meta.get("menu"):
         h.append("**Menu path:** `{}`\n".format(meta["menu"]))
     h.append("> {} node(s) in this category. Socket types, defaults and ranges below "
-             "are extracted directly from the compiled node source — they are the "
+             "are extracted directly from the CodeGen node source — they are the "
              "ground truth.\n".format(count))
     h.append(meta["overview"] + "\n")
     if meta.get("use_cases"):

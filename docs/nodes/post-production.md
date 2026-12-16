@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Post Production`
 
-> 15 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 15 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Finishing-pass nodes that layer on top of a completed toon shader: specular and highlight variants (core, dot, sphere-map, lightmap-driven, hair, random), body tint adjustments, view-transform helpers (`Quick To Filmic`, `Standard To Filmic`), a shader kill-switch, and a random color generator. They are designed to stack in order.
 

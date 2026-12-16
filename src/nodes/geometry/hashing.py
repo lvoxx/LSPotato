@@ -2,7 +2,7 @@
 Geometry node-tree hashing.
 
 Single source of truth for the hash algorithm, shared by:
-  * the NodeCompiler  (compiler/geometry_exporter.py) — hashes the source groups
+  * the NodeCodeGen  (codegen/geometry_exporter.py) — hashes the source groups
     in the dev .blend and writes the canonical values into geometry/hashes.json.
   * the runtime loader (loader.py)                    — hashes an in-file group
     and compares it against the shipped JSON value to decide skip / overwrite.

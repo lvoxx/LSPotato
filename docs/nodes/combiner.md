@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Combiner`
 
-> 5 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 5 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Color/shader blending helpers used to layer extra tints onto a toon result — fake bright and shadow colors, transparency mixing, generic color blending, and a light-area extractor. They are the glue between the Core shading terms and the final surface.
 

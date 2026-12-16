@@ -50,14 +50,14 @@ _BASE_TYPES = (
 # ├── dev                     → shader/lscherry/dev/
 # ├── plugin                  → shader/lscherry/plugin/
 # ├── vfx                     → shader/lscherry/vfx/
-# └── <material>/             → material-based subfolders (auto-created by compile)
+# └── <material>/             → material-based subfolders (auto-created by CodeGen)
 # ---------------------------------------------------------------------------
 
 
 class NodeLib:
     """
     Scans the entire src/nodes/shader/ tree following the actual LSCherry layout
-    and returns the list of compiled node classes, ready to register.
+    and returns the list of CodeGen node classes, ready to register.
     """
 
     @staticmethod
@@ -119,7 +119,7 @@ class NodeLib:
         # We only need the module long enough to read its node classes, so we
         # register it for the duration of exec (so any self-reference resolves)
         # and pop it again afterwards. __package__ is still set correctly so the
-        # relative imports inside compiled files (`from ...node import ...`)
+        # relative imports inside CodeGen files (`from ...node import ...`)
         # resolve against the real, Blender-owned parent package.
         inserted = False
         try:

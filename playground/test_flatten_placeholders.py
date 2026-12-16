@@ -7,7 +7,7 @@ assert the reported bug is fixed:
 
   A references nested group B; B holds an empty TEX_IMAGE placeholder but A exposes
   no texture input. After flattening, B's placeholder must land directly in A's own
-  tree so the compiled A class exposes the texture input (via code_gen).
+  tree so the CodeGen A class exposes the texture input (via code_gen).
 
 Run:  python playground/test_flatten_placeholders.py
 """
@@ -17,13 +17,13 @@ import os
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_COMPILER = os.path.normpath(os.path.join(
-    _HERE, "..", "src", "features", "node_compiler", "compiler"
+_CODEGEN = os.path.normpath(os.path.join(
+    _HERE, "..", "src", "features", "node_codegen", "codegen"
 ))
 
 
 def _load(mod_name):
-    path = os.path.join(_COMPILER, mod_name + ".py")
+    path = os.path.join(_CODEGEN, mod_name + ".py")
     spec = importlib.util.spec_from_file_location(mod_name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

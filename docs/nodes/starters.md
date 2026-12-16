@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Starters > Strinova`
 
-> 17 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 17 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Ready-made starting setups for *Strinova* character materials. `* Starter` nodes are complete per-part shaders (face, hair, body, skin, weapon); `* Resolver` nodes wire up the standard texture set for a part; `* Bundle` nodes pack groups of related ramp/shadow/SSS values into a single Bundle connection to keep the graph tidy.
 

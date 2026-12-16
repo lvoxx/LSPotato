@@ -3,9 +3,9 @@ import bpy  # type: ignore
 
 
 # ---------------------------------------------------------------------------
-# Compiled-node class registry
+# CodeGen-node class registry
 #
-# Maps a stable node-tree key (cls._PREFIX + cls.bl_label) → the compiled class.
+# Maps a stable node-tree key (cls._PREFIX + cls.bl_label) → the CodeGen class.
 # Populated at addon registration time (see src/__init__.py).  It stores the
 # *class object*, not a bpy.types lookup, so nested-group resolution keeps
 # working even for classes whose Blender registration failed.
@@ -18,7 +18,7 @@ _NODE_CLASS_BY_IDNAME: dict = {}
 
 
 def register_node_class(cls) -> None:
-    """Record a compiled node class so nested references can resolve it by key."""
+    """Record a CodeGen node class so nested references can resolve it by key."""
     _NODE_CLASS_REGISTRY[cls._PREFIX + cls.bl_label] = cls
     _NODE_CLASS_BY_IDNAME[cls.bl_idname] = cls
 
@@ -30,13 +30,13 @@ def clear_node_registry() -> None:
 
 
 def get_node_class_by_idname(idname: str):
-    """Return the compiled class for a bl_idname, or None if unknown."""
+    """Return the CodeGen class for a bl_idname, or None if unknown."""
     return _NODE_CLASS_BY_IDNAME.get(idname)
 
 
 def iter_registered_node_classes() -> list:
     """
-    Return a snapshot list of (stable_key, cls) for every recorded compiled
+    Return a snapshot list of (stable_key, cls) for every recorded CodeGen
     class.  Used by the load-time reconcile pass to refresh stale node trees
     that were saved into a .blend by an older addon version.
 
@@ -52,7 +52,7 @@ def ensure_node_group(key: str):
     Resolve a nested node group by its stable key.
 
     Returns the existing datablock if already built, otherwise builds it from
-    the registered compiled class.  Returns None only when the key is unknown.
+    the registered CodeGen class.  Returns None only when the key is unknown.
     Generated code uses this instead of a fragile getattr(bpy.types, ...) +
     bpy.data.node_groups.get() fallback.
     """
@@ -69,7 +69,7 @@ def load_packaged_image(filename: str):
     """
     Load a texture shipped inside the addon's nodes/shader/images/ folder.
 
-    Used by compiled nodes whose source group already had an image assigned
+    Used by CodeGen nodes whose source group already had an image assigned
     (a *predefined* texture, as opposed to an empty user-input placeholder).
     The image lives next to the lscherry/ tree at src/nodes/shader/images/;
     this file is src/nodes/node.py, so the path is resolved relative to this
@@ -102,7 +102,7 @@ class Node:
     def getNodetree(self, name):
         """
         Called from init(). Locates or builds the shared node tree for this
-        compiled node class, then binds it to this node instance.
+        CodeGen node class, then binds it to this node instance.
 
         All instances of the same class share one node tree under the stable
         key  _PREFIX + bl_label  (matching Blender's own node-group sharing
@@ -133,7 +133,7 @@ class Node:
         """
         Ensure the class-level node tree exists and return it.
 
-        Called from other compiled nodes' createNodetree when they embed this
+        Called from other CodeGen nodes' createNodetree when they embed this
         node type as a GROUP node.  Uses a SimpleNamespace proxy so the
         classmethod can drive createNodetree without needing a live Blender
         instance (which is unavailable outside of a node editor interaction).

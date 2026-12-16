@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry`
 
-> 13 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 13 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 The headline nodes that sit at the top of the `LSCherry` menu. These are the all-in-one builders and scene controllers most users start from: full character shaders (`Make Toon`, `LS Cherry Main Controller`), quick variants (`Simple Toon`, `Simple Make Toon`), the stacked-toon multi-layer system, the ray helper, and the shared `Named Properties` / `Global Configuration Loader` providers.
 

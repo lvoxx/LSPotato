@@ -38,6 +38,23 @@ def get_addon_prefs(context=None):
     return addon.preferences if addon else None
 
 
+def is_node_init_disabled(context=None):
+    """True when the user turned on "Skip Node Initialization" in preferences.
+
+    Read live (not cached) by every load-time node handler, so the toggle takes
+    effect without a Blender restart. When on, the add-on must not touch the
+    open file's nodes: no restore of NodeUndefined shader nodes, no refresh of
+    stale generated shader trees, and no append/overwrite of the packed
+    geometry node library. Defaults to False when preferences can't be read, so
+    a transient lookup failure never silently disables initialization.
+    """
+    try:
+        prefs = get_addon_prefs(context)
+        return bool(prefs is not None and prefs.skip_node_init)
+    except Exception:
+        return False
+
+
 # ── Starter-pack gating ──────────────────────────────────────────────────────
 # Starter node bl_labels are namespaced as "lscherry.starters.<pack>.<NodeName>".
 # Only packs the user explicitly enabled in preferences should be registered or
@@ -155,9 +172,20 @@ class LSPotatoAddonPreferences(bpy.types.AddonPreferences):
     dev_mode: bpy.props.BoolProperty(
         name="Dev Mode",
         description=(
-            "Show the Node Group Compiler in the sidebar panel and stop the addon "
+            "Show the Node Group CodeGen in the sidebar panel and stop the addon "
             "from touching the open file on load — no shader-node init/reconcile and "
             "no geometry-node verify. Requires a Blender restart to take effect"
+        ),
+        default=False,
+    )  # type: ignore
+
+    skip_node_init: bpy.props.BoolProperty(
+        name="Skip Node Initialization",
+        description=(
+            "Do not initialize any nodes in the open file: skip restoring and "
+            "refreshing the generated shader nodes and skip appending the packed "
+            "geometry node library when a file is opened. Takes effect immediately; "
+            "nodes already in the file are left untouched"
         ),
         default=False,
     )  # type: ignore
@@ -196,6 +224,12 @@ class LSPotatoAddonPreferences(bpy.types.AddonPreferences):
         row = layout.row()
         row.prop(self, "dev_mode")
         row.prop(self, "debug_mode")
+
+        layout.prop(
+            self, "skip_node_init",
+            toggle=True,
+            icon="CANCEL" if self.skip_node_init else "NODETREE",
+        )
 
         layout.separator()
 

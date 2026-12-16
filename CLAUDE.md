@@ -29,13 +29,13 @@ potato test               # flake8 src/  (only "test" gate — lint only, no uni
 
 ### Registration (the spine)
 
-`src/__init__.py` is the single registration point (extension metadata — version 2.0.0, requires Blender 5.0 — lives in [src/blender_manifest.toml](src/blender_manifest.toml), not `bl_info`). Every operator, panel, and PropertyGroup is imported here and listed in `rgt_classes`; `register()`/`unregister()` walk that list. **Adding a new class always requires adding it to `rgt_classes`** — order matters (e.g., `LSRegistryCredentialItem` must precede `LSRegistryProperties`).
+`src/__init__.py` is the single registration point (extension metadata — version 2.0.6, requires Blender 5.0 — lives in [src/blender_manifest.toml](src/blender_manifest.toml), not `bl_info`). Every operator, panel, and PropertyGroup is imported here and listed in `rgt_classes`; `register()`/`unregister()` walk that list. **Adding a new class always requires adding it to `rgt_classes`** — order matters (e.g., `LSRegistryCredentialItem` must precede `LSRegistryProperties`).
 
 Scene state is exposed via `PointerProperty`:
 - `context.scene.lspotato` → `LSPotatoProperties` (replace-nodes settings + nested `github_updater`)
 - `context.scene.lscherry` → `LSCherryProperties` (LSCherry version selector + all autosync props — note these are attached dynamically in `register()`, not in the class body)
 - `context.scene.lsregistry` → `LSRegistryProperties`
-- `context.scene.lspotato_compiler` → `NodeCompilerProperties`
+- `context.scene.lspotato_codegen` → `NodeCodeGenProperties`
 
 AutoSync works by appending handlers to `bpy.app.handlers.depsgraph_update_post` in `register()`, guarded against double-registration.
 
@@ -49,7 +49,7 @@ Each feature is a package under `src/features/<name>/` with a consistent split:
 
 The **single UI panel** is `LSPotatoPanel` in [src/features/panels.py](src/features/panels.py) (3D View > Sidebar > "LSPotato"). It composes per-feature `draw_*` functions. To add UI, write a `draw_*` in the feature's `ui.py` and call it from `panels.py`.
 
-Features: `find_lscherry` (download/link/repair/clean LSCherry releases), `lsregistry` (registry download, asset linking, GitHub credentials), `replace_nodes`, `make_local`, `autosync` (`cherry_provider` + `global_configuration` sub-features, unified via `autosync/uni.py`), `checkfor_update` (GitHub self-update with confirmation popups), `node_compiler` (dev tool — see below).
+Features: `find_lscherry` (download/link/repair/clean LSCherry releases), `lsregistry` (registry download, asset linking, GitHub credentials), `replace_nodes`, `make_local`, `autosync` (`cherry_provider` + `global_configuration` sub-features, unified via `autosync/uni.py`), `checkfor_update` (GitHub self-update with confirmation popups), `node_codegen` (dev tool — see below).
 
 ### Node library system (`src/nodes/`)
 
@@ -57,7 +57,7 @@ v2.0.0's major feature: a library of Python-encoded custom shader nodes (`Shader
 
 **Three key files:**
 
-- [src/nodes/node.py](src/nodes/node.py) — `ShaderNode` / `GeometryNode` mixin base classes. All compiled nodes subclass `ShaderNode`.
+- [src/nodes/node.py](src/nodes/node.py) — `ShaderNode` / `GeometryNode` mixin base classes. All CodeGen nodes subclass `ShaderNode`.
 - [src/nodes/node_impl.py](src/nodes/node_impl.py) — `NodeLib`: recursively scans `src/nodes/shader/**/*.py` via `importlib`, finds every subclass of `ShaderNodeCustomGroup`, and returns them as a list ready to register.
 - [src/nodes/node_info.py](src/nodes/node_info.py) — menu registration: `ng_register()` / `ng_unregister()` build and register `bpy.types.Menu` classes that populate the "Add Shader → LSCherry/..." submenu tree, based on each class's `bl_label`. Also registers a `load_post` handler that restores `NodeUndefined` nodes when opening a file.
 
@@ -70,28 +70,28 @@ v2.0.0's major feature: a library of Python-encoded custom shader nodes (`Shader
 | `lscherry.external.michos.genshin_impact.*` | LSCherry/External/Michos/Genshin Impact |
 | `lscherry.*` (fallback) | LSCherry |
 
-The mapping is defined in `_CATEGORY_MAP` in `node_info.py` and the parallel `_ROUTES` table in `node_compiler/compiler/router.py`.
+The mapping is defined in `_CATEGORY_MAP` in `node_info.py` and the parallel `_ROUTES` table in `node_codegen/codegen/router.py`.
 
-**Node files are auto-generated — do not edit manually.** They are produced by the NodeCompiler (see below) and committed to the repo. The comment at the top of every compiled file says so.
+**Node files are auto-generated — do not edit manually.** They are produced by the NodeCodeGen (see below) and committed to the repo. The comment at the top of every CodeGen file says so.
 
-### Node Compiler (`src/features/node_compiler/`)
+### Node CodeGen (`src/features/node_codegen/`)
 
-A development-only Blender operator (`lspotato.compile_node_groups`) that reads node groups from the currently open `.blend` file and generates the Python node source files:
+A development-only Blender operator (`lspotato.codegen_node_groups`) that reads node groups from the currently open `.blend` file and generates the Python node source files:
 
-1. `compiler/sorter.py` — topologically sorts node groups by dependency
-2. `compiler/router.py` — maps `ng.name` prefix → output subfolder + `bl_label` prefix; also does material-based routing for unrecognized groups
-3. `compiler/analyzer.py` — introspects node group sockets, nodes, links, and default values
-4. `compiler/code_gen.py` — generates the Python class source text
-5. `compiler/exporter.py` — writes `.py` files and `__init__.py` files
+1. `codegen/sorter.py` — topologically sorts node groups by dependency
+2. `codegen/router.py` — maps `ng.name` prefix → output subfolder + `bl_label` prefix; also does material-based routing for unrecognized groups
+3. `codegen/analyzer.py` — introspects node group sockets, nodes, links, and default values
+4. `codegen/code_gen.py` — generates the Python class source text
+5. `codegen/exporter.py` — writes `.py` files and `__init__.py` files
 
-Output goes to the folder configured in `NodeCompilerProperties.compiled_folder` (default: `./compiled` relative to the .blend file). After compiling, move/copy the output into `src/nodes/shader/` and re-run `potato reload`.
+Output goes to the folder configured in `NodeCodeGenProperties.codegen_folder` (default: `./codegen` relative to the .blend file). After running CodeGen, move/copy the output into `src/nodes/shader/` and re-run `potato reload`.
 
 Node group names in Blender must follow the dotted-path convention (`lscherry.utils.bnodes.TangentFix`) so the router can place them in the correct subfolder.
 
 ### Exception handling
 
 `src/exception/base_handler.py` defines the pattern — use it, not bare `try/except` in operators:
-- Custom exceptions live in `exception/model/lspotato_exceptions.py` and `exception/model/node_compiler_exceptions.py`.
+- Custom exceptions live in `exception/model/lspotato_exceptions.py` and `exception/model/node_codegen_exceptions.py`.
 - Per-feature handlers in `exception/handler/` subclass `BaseExceptionHandler`.
 - Operators mix in `OperatorExceptionMixin` and call `self.safe_execute(self._execute_impl, context)` — the mixin catches, logs, shows a Blender popup, and returns `{'CANCELLED'}`.
 - Non-operator functions use the `@handle_errors(handler_class=...)` decorator.

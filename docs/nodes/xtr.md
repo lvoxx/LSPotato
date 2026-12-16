@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > External`
 
-> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 XTR parallax mapping pair: `Parallax UV` offsets UVs by view direction to fake depth, and `Parallax Combiner` layers the result. Appear under the **External** submenu.
 

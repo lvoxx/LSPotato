@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Plugin`
 
-> 20 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 20 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Procedural pattern and material generators: hatching styles (line, dot, checker, diagonal stripe), painted and watercolor textures, scratch, and stylised metals (brushed chrome, smooth metal, anisotropic). Each pattern outputs a color/mask you mix into a surface — most usefully into the `Pattern` input of `Make Toon` or `Simple Make Toon`.
 

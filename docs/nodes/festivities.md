@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > External`
 
-> 3 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 3 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Genshin-inspired (FES_GI) PBR + scene-interaction nodes for festive/diorama scenes. Appear under the **External** submenu.
 

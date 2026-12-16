@@ -32,9 +32,9 @@ from .constants.blend_mode import BLEND_MODE
 # Import LSCherry Properties
 from .features.lscherry_props import LSCherryProperties
 
-# Import Node Compiler
-from .features.node_compiler.properties import NodeCompilerProperties
-from .features.node_compiler.operators import LSPOTATO_OT_compile_node_groups
+# Import Node CodeGen
+from .features.node_codegen.properties import NodeCodeGenProperties
+from .features.node_codegen.operators import LSPOTATO_OT_codegen_node_groups
 
 # Import Node Library
 from .nodes.node_info import ng_register, ng_unregister, register_restore_handler, unregister_restore_handler
@@ -81,14 +81,14 @@ rgt_classes = [
     LSCherryProperties,
     LSCHERRY_OT_toggle_autosync,
     LSCHERRY_OT_set_autosync_tab,
-    NodeCompilerProperties,
-    LSPOTATO_OT_compile_node_groups,
+    NodeCodeGenProperties,
+    LSPOTATO_OT_codegen_node_groups,
     LSPotatoPanel,
 ]
 
 
 def _register_node_library():
-    """Register the enabled compiled node classes and the Add Shader menu.
+    """Register the enabled CodeGen node classes and the Add Shader menu.
 
     Starter-pack nodes are gated by the addon preferences — only packs the user
     enabled are registered and surfaced in the menu.
@@ -101,14 +101,14 @@ def _register_node_library():
         try:
             bpy.utils.register_class(cls)
         except Exception as e:
-            logger.error(f"Cannot register compiled node '{cls.__name__}': {e}")
+            logger.error(f"Cannot register CodeGen node '{cls.__name__}': {e}")
 
     # Register the Add Shader → LSCherry/... menu for the enabled classes only.
     ng_register(enabled_classes)
 
 
 def _unregister_node_library():
-    """Tear down the Add Shader menu and every compiled node class.
+    """Tear down the Add Shader menu and every CodeGen node class.
 
     Iterates the *full* class set (not the enabled subset) so classes registered
     under a previous preference selection are always cleaned up.
@@ -135,7 +135,7 @@ def _is_dev_mode():
     """True when the addon-preferences Dev Mode toggle is on.
 
     Dev Mode suppresses the load-time node handlers (shader restore/reconcile and
-    geometry verify) so a developer editing/compiling the source .blend isn't
+    geometry verify) so a developer editing/running CodeGen on the source .blend isn't
     fighting the addon rewriting their shader trees or appending the geometry
     library. Defaults to False when preferences can't be read."""
     try:
@@ -151,8 +151,8 @@ def register():
 
     bpy.types.Scene.lscherry = bpy.props.PointerProperty(type=LSCherryProperties)
 
-    bpy.types.Scene.lspotato_compiler = bpy.props.PointerProperty(
-        type=NodeCompilerProperties
+    bpy.types.Scene.lspotato_codegen = bpy.props.PointerProperty(
+        type=NodeCodeGenProperties
     )
 
     # Add autosync provider properties directly to LSCherryProperties class
@@ -271,7 +271,7 @@ def register():
     _register_node_library()
 
     # Dev Mode (addon preferences) suppresses every load-time node mutation so a
-    # developer compiling/editing the source .blend isn't fighting the addon
+    # developer running CodeGen on/editing the source .blend isn't fighting the addon
     # rewriting their shader trees or appending the geometry library. The Add
     # Shader menu + node classes above still register, so the library stays usable.
     if _is_dev_mode():
@@ -319,7 +319,7 @@ def unregister():
     if autosync_global_depsgraph_update in bpy.app.handlers.depsgraph_update_post:
         bpy.app.handlers.depsgraph_update_post.remove(autosync_global_depsgraph_update)
 
-    del bpy.types.Scene.lspotato_compiler
+    del bpy.types.Scene.lspotato_codegen
     del bpy.types.Scene.lscherry
 
     for cls in reversed(rgt_classes):

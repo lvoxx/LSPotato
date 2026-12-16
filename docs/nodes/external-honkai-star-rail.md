@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > External > Michos > Honkai Star Rail`
 
-> 12 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 12 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Michos's Honkai Star Rail (`HSR:`) shader set. Same architecture as the Genshin/HI3 sets: `Build * Package` per-part entry points plus the lower-level `Seperate *` / `* From Lightmap/Colormap` building blocks, including an outline-from-lightmap node.
 

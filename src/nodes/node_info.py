@@ -89,7 +89,7 @@ def _display_name(bl_label: str) -> str:
 # ---------------------------------------------------------------------------
 # Add operator
 #
-# Stock `node.add_node` builds a compiled node's tree DURING the node's init(),
+# Stock `node.add_node` builds a CodeGen node's tree DURING the node's init(),
 # inside the operator — which leaves deeply-nested sub-groups unresolved
 # ("Missing Data Block") on the very first add of a session. This thin wrapper
 # builds the whole tree up front (the same path a working "second add" takes),
@@ -256,6 +256,14 @@ def ng_unregister():
 
 @persistent
 def restore_undefined_nodes(dummy=None):
+    # "Skip Node Initialization" (addon preferences): leave the file's nodes as-is.
+    try:
+        from ..features.addon_preferences import is_node_init_disabled
+        if is_node_init_disabled():
+            logger.info("Restore of undefined nodes skipped — Skip Node Initialization is on.")
+            return
+    except Exception as e:  # never let the gate itself break a load handler
+        logger.warning(f"restore_undefined_nodes: skip-init check unavailable ({e}); restoring.")
     known = {cls.bl_idname for cls in NodeLib.get_node_classes()}
     if not known:
         return

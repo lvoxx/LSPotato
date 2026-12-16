@@ -75,6 +75,21 @@ def _canonical_manifest(hashes: dict) -> dict:
     }
 
 
+def _node_init_disabled() -> bool:
+    """Whether the "Skip Node Initialization" preference is on.
+
+    Imported lazily (same reason as _gate_starter_packs): preferences may not be
+    registered yet when the first handler fires. On any failure we fall back to
+    False so core initialization is never blocked by a transient import error.
+    """
+    try:
+        from ...features.addon_preferences import is_node_init_disabled
+        return is_node_init_disabled()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"Geometry: skip-init check unavailable ({exc}); initializing.")
+        return False
+
+
 def _gate_starter_packs(hashes: dict) -> dict:
     """
     Drop geometry groups that belong to a starter pack the user has not enabled.
@@ -127,10 +142,20 @@ def init_geometry_nodes() -> dict:
           "skipped":     int,
           "failed":      int,
           "migrated":    int,   # legacy '.00x' duplicates folded onto canonical
+          "disabled":    True,  # only present when Skip Node Initialization is on
         }
     """
     result = {"missing": None, "appended": 0, "overwritten": 0,
               "skipped": 0, "failed": 0, "migrated": 0}
+
+    # ── Guard: user turned off node initialization in preferences ────────────
+    # Checked here (not in each caller) so the load_post handler, the startup
+    # one-shot and the starter-pack toggle's trigger_geometry_sync() are all
+    # covered by the same switch. Nothing is appended, overwritten or migrated.
+    if _node_init_disabled():
+        logger.info("Geometry init skipped — Skip Node Initialization is on.")
+        result["disabled"] = True
+        return result
 
     # ── Guard: shipped artifacts must both exist ─────────────────────────────
     for path in (_LIBRARY_PATH, _HASHES_PATH):
