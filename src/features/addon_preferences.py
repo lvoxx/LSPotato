@@ -169,6 +169,34 @@ def _on_starter_toggle(self, context):
         log.error("Failed to schedule geometry sync after starter toggle: %s", e)
 
 
+def _show_reload_popup():
+    """One-shot timer callback: notify the user that Blender needs a reload."""
+    try:
+        from ..utils.draw_ui import show_custom_popup
+        show_custom_popup(
+            "Please reload Blender for the Skip Node Initialization change to take effect.",
+            title="Reload Blender Required",
+            icon="INFO",
+        )
+    except Exception as e:  # defensive — never let a UI notification raise
+        logging.getLogger("LSPotato.AddonPrefs").error(
+            "Failed to show Skip Node Initialization reload popup: %s", e
+        )
+    return None  # returning None unregisters the timer (runs once)
+
+
+def _notify_reload_required():
+    """Defer the popup to a safe context (property update callbacks must not
+    open UI directly)."""
+    try:
+        if not bpy.app.timers.is_registered(_show_reload_popup):
+            bpy.app.timers.register(_show_reload_popup, first_interval=0.1)
+    except Exception as e:  # defensive — never let a UI toggle raise
+        logging.getLogger("LSPotato.AddonPrefs").error(
+            "Failed to schedule Skip Node Initialization reload popup: %s", e
+        )
+
+
 def _update_skip_node_init(self, context):
     """Apply "Skip Node Initialization" immediately, like Dev Mode but live.
 
@@ -179,6 +207,8 @@ def _update_skip_node_init(self, context):
            even a "skipped" log line on every file open).
     OFF -> re-attach them and register the node library again; the open file is
            initialized again right away.
+
+    Either way, pop up a notification asking the user to reload Blender.
     """
     log = logging.getLogger("LSPotato.AddonPrefs")
     _session_skip["value"] = bool(self.skip_node_init)
@@ -192,6 +222,7 @@ def _update_skip_node_init(self, context):
         refresh_node_library()
     except Exception as e:  # defensive — never let a UI toggle raise
         log.error("Failed to refresh node library after toggle: %s", e)
+    _notify_reload_required()
 
 
 def _update_debug_mode(self, context):
