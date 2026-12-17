@@ -32,9 +32,9 @@ from .constants.blend_mode import BLEND_MODE
 # Import LSCherry Properties
 from .features.lscherry_props import LSCherryProperties
 
-# Import Node Compiler
-from .features.node_compiler.properties import NodeCompilerProperties
-from .features.node_compiler.operators import LSPOTATO_OT_compile_node_groups
+# Import Node CodeGen
+from .features.node_codegen.properties import NodeCodeGenProperties
+from .features.node_codegen.operators import LSPOTATO_OT_codegen_node_groups
 
 # Import Node Library
 from .nodes.node_info import ng_register, ng_unregister, register_restore_handler, unregister_restore_handler
@@ -81,52 +81,73 @@ rgt_classes = [
     LSCherryProperties,
     LSCHERRY_OT_toggle_autosync,
     LSCHERRY_OT_set_autosync_tab,
-    NodeCompilerProperties,
-    LSPOTATO_OT_compile_node_groups,
+    NodeCodeGenProperties,
+    LSPOTATO_OT_codegen_node_groups,
     LSPotatoPanel,
 ]
 
 
+# Classes registered by _register_node_library (only the enabled subset), so a
+# teardown — including while Skip Node Initialization is on — never has to scan
+# or load the shader node modules just to clean up.
+_registered_node_classes: list = []
+
+
 def _register_node_library():
-    """Register the enabled compiled node classes and the Add Shader menu.
+    """Register the enabled CodeGen node classes and the Add Shader menu.
 
     Starter-pack nodes are gated by the addon preferences — only packs the user
     enabled are registered and surfaced in the menu.
+
+    While Skip Node Initialization is on the library is not registered at all:
+    no node classes are loaded/registered and no Add Shader → LSCherry menu is
+    built, so the LSCherry category does not appear in the shader editor.
     """
+    global _registered_node_classes
+
+    if _is_skip_node_init():
+        _registered_node_classes = []
+        return
+
     enabled_classes = filter_enabled_node_classes(NodeLib.get_node_classes())
+    _registered_node_classes = []
     for cls in enabled_classes:
         # Record every class by stable key so nested groups resolve even if the
         # Blender registration below fails for this class.
         register_node_class(cls)
+        _registered_node_classes.append(cls)
         try:
             bpy.utils.register_class(cls)
         except Exception as e:
-            logger.error(f"Cannot register compiled node '{cls.__name__}': {e}")
+            logger.error(f"Cannot register CodeGen node '{cls.__name__}': {e}")
 
     # Register the Add Shader → LSCherry/... menu for the enabled classes only.
     ng_register(enabled_classes)
 
 
 def _unregister_node_library():
-    """Tear down the Add Shader menu and every compiled node class.
+    """Tear down the Add Shader menu and every registered CodeGen node class."""
+    global _registered_node_classes
 
-    Iterates the *full* class set (not the enabled subset) so classes registered
-    under a previous preference selection are always cleaned up.
-    """
     ng_unregister()
 
-    for cls in reversed(NodeLib.get_node_classes()):
+    for cls in reversed(_registered_node_classes):
         try:
             bpy.utils.unregister_class(cls)
         except Exception:
             pass
+    _registered_node_classes = []
 
     clear_node_registry()
 
 
 def refresh_node_library():
-    """Re-register the node library so a starter-pack preference change takes
-    effect without a Blender restart. Called from the preferences update hook."""
+    """Re-register the node library so a starter-pack or Skip Node Init
+    preference change takes effect without a Blender restart. Called from the
+    preferences update hooks.
+
+    When Skip Node Initialization is on, _register_node_library() is a no-op,
+    so this only tears the library down (its category disappears live)."""
     _unregister_node_library()
     _register_node_library()
 
@@ -135,7 +156,7 @@ def _is_dev_mode():
     """True when the addon-preferences Dev Mode toggle is on.
 
     Dev Mode suppresses the load-time node handlers (shader restore/reconcile and
-    geometry verify) so a developer editing/compiling the source .blend isn't
+    geometry verify) so a developer editing/running CodeGen on the source .blend isn't
     fighting the addon rewriting their shader trees or appending the geometry
     library. Defaults to False when preferences can't be read."""
     try:
@@ -145,14 +166,49 @@ def _is_dev_mode():
         return False
 
 
+def _is_skip_node_init():
+    """True when the addon-preferences "Skip Node Initialization" toggle is on."""
+    try:
+        from .features.addon_preferences import is_node_init_disabled
+        return is_node_init_disabled()
+    except Exception:
+        return False
+
+
+def sync_node_init_handlers():
+    """Attach or detach the load-time node handlers to match the preferences.
+
+    The three handlers (restore NodeUndefined, refresh stale shader trees, append/
+    sync the geometry library) — plus the one-shot startup timers they schedule —
+    are the ONLY things that initialize nodes in the open file. They are attached
+    unless Dev Mode or Skip Node Initialization is on. Called at register() and
+    live from the Skip Node Initialization toggle; the unregister_* helpers also
+    cancel any pending timer, and the register_* helpers are idempotent.
+    """
+    if _is_dev_mode() or _is_skip_node_init():
+        unregister_geometry_handler()
+        unregister_reconcile_handler()
+        unregister_restore_handler()
+        return False
+    # Handler that restores NodeUndefined entries when loading a file
+    register_restore_handler()
+    # Handler that refreshes stale shader node trees (saved by an older addon
+    # version) to the current definition whenever a file is opened. Runs after
+    # the restore handler so freshly-restored nodes are reconciled too.
+    register_reconcile_handler()
+    # Handler that appends the geometry node library whenever a file is opened
+    register_geometry_handler()
+    return True
+
+
 def register():
     for cls in rgt_classes:
         bpy.utils.register_class(cls)
 
     bpy.types.Scene.lscherry = bpy.props.PointerProperty(type=LSCherryProperties)
 
-    bpy.types.Scene.lspotato_compiler = bpy.props.PointerProperty(
-        type=NodeCompilerProperties
+    bpy.types.Scene.lspotato_codegen = bpy.props.PointerProperty(
+        type=NodeCodeGenProperties
     )
 
     # Add autosync provider properties directly to LSCherryProperties class
@@ -267,28 +323,24 @@ def register():
 
     #-------------------------------------------------------------------
     # Register node classes + the Add Shader → LSCherry/... menu
-    # (starter packs are gated by preferences inside this helper)
+    # (starter packs are gated by preferences inside this helper). With Skip
+    # Node Initialization on this is a no-op so the LSCherry category is not
+    # initialized in the shader editor either; Dev Mode still registers it.
     _register_node_library()
 
-    # Dev Mode (addon preferences) suppresses every load-time node mutation so a
-    # developer compiling/editing the source .blend isn't fighting the addon
-    # rewriting their shader trees or appending the geometry library. The Add
-    # Shader menu + node classes above still register, so the library stays usable.
+    # Dev Mode and Skip Node Initialization (addon preferences) suppress every
+    # load-time node mutation: no handler is even attached, so nothing restores,
+    # reconciles or checks nodes/geometry on file open.
     if _is_dev_mode():
         logger.info(
             "Dev Mode enabled — skipping shader node init and geometry verify handlers."
         )
-    else:
-        # Handler that restores NodeUndefined entries when loading a file
-        register_restore_handler()
-
-        # Handler that refreshes stale shader node trees (saved by an older addon
-        # version) to the current definition whenever a file is opened. Runs after
-        # the restore handler so freshly-restored nodes are reconciled too.
-        register_reconcile_handler()
-
-        # Handler that appends the geometry node library whenever a file is opened
-        register_geometry_handler()
+    elif _is_skip_node_init():
+        logger.info(
+            "Skip Node Initialization enabled — LSCherry node library not registered "
+            "and node init handlers not attached."
+        )
+    sync_node_init_handlers()
 
     # Re-apply debug mode preference so the console handler level is correct
     # after a reload (the logger singleton resets to INFO on each startup).
@@ -319,7 +371,7 @@ def unregister():
     if autosync_global_depsgraph_update in bpy.app.handlers.depsgraph_update_post:
         bpy.app.handlers.depsgraph_update_post.remove(autosync_global_depsgraph_update)
 
-    del bpy.types.Scene.lspotato_compiler
+    del bpy.types.Scene.lspotato_codegen
     del bpy.types.Scene.lscherry
 
     for cls in reversed(rgt_classes):

@@ -158,8 +158,22 @@ def _purge_orphans(keys: set) -> None:
                 pass
 
 
+def _node_init_disabled() -> bool:
+    """Whether the "Skip Node Initialization" preference is on (lazy import,
+    defaults to False if preferences are unavailable)."""
+    try:
+        from ..features.addon_preferences import is_node_init_disabled
+        return is_node_init_disabled()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"reconcile: skip-init check unavailable ({exc}); reconciling.")
+        return False
+
+
 def reconcile_shader_nodes() -> None:
     """Refresh every in-file shader node tree to the current definition."""
+    if _node_init_disabled():
+        logger.info("Shader reconcile skipped — Skip Node Initialization is on.")
+        return
     registry = iter_registered_node_classes()
     if not registry:
         return

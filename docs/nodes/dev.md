@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Dev`
 
-> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Work-in-progress and retired nodes. **Not for production** — experimental nodes may change or break, and deprecated nodes are kept only for opening older files.
 

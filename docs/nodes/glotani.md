@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > External`
 
-> 1 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 1 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 GloTAni stylized glass shader. Appears under the **External** submenu.
 

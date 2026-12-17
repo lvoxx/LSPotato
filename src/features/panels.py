@@ -1,6 +1,6 @@
 import bpy  # type: ignore
 from .autosync.uni import draw_autosync_panel
-from .node_compiler.ui import draw_compiler_panel
+from .node_codegen.ui import draw_codegen_panel
 
 
 class LSPotatoPanel(bpy.types.Panel):
@@ -14,4 +14,4 @@ class LSPotatoPanel(bpy.types.Panel):
         layout = self.layout
 
         draw_autosync_panel(layout, context)
-        draw_compiler_panel(layout, context)
+        draw_codegen_panel(layout, context)

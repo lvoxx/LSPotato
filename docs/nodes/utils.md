@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > Utils (and the Procedural / Ramp Style / BNodes subgroups)`
 
-> 63 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 63 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 The toolbox layer. Sub-groups: **BNodes** (boolean/logic + small math and attribute helpers), **Procedural** (face/nose ramps, skin detail `SST1:` set, pantyhose, fresnel, wave texture), **Ramp Style** (vectors that reshape toon/SSS/back ramps), **Separator** (lightmap channel splitting, number packing, PBR→toon conversion), and **Normal** helpers. These are wired *into* the bigger shaders rather than used stand-alone.
 

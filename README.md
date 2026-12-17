@@ -207,9 +207,9 @@ For private GitHub repositories:
 
 ---
 
-# NodeCompiler
+# NodeCodeGen
 
-> Feature integrated into LSPotato: compile node groups into hardcoded custom nodes (similar to the Parallax addon)
+> Feature integrated into LSPotato: generate hardcoded custom nodes from node groups via CodeGen (similar to the Parallax addon)
 
 ---
 
@@ -217,7 +217,7 @@ For private GitHub repositories:
 
 ### 1.1 Core Operating Mechanism
 
-The Parallax addon **does not save node groups into the `.blend` file**. Instead, it **builds the node group using Python code upon initialization**. This is the exact "compiled node" model that needs to be replicated.
+The Parallax addon **does not save node groups into the `.blend` file**. Instead, it **builds the node group using Python code upon initialization**. This is the exact "CodeGen node" model that needs to be replicated.
 
 ```
 
@@ -278,9 +278,9 @@ bpy.app.handlers.load_post → convert_legacy_nodes()
 
 ---
 
-## 2. Compiler Strategy
+## 2. CodeGen Strategy
 
-### 2.1 What to Compile vs. What to Skip
+### 2.1 What to CodeGen vs. What to Skip
 
 ```
 
@@ -303,27 +303,27 @@ Original Node Group (editable)
 
 ### 2.2 Handling Nested Node Groups
 
-With over 300 node groups containing child node groups, a **recursive compilation** is required:
+With over 300 node groups containing child node groups, a **recursive CodeGen** is required:
 
 ```
 
-compile(node_group):
+codegen(node_group):
 for node in node_group.nodes:
 if node.type == 'GROUP' and node.node_tree:
-if node.node_tree is not compiled yet:
-compile(node.node_tree)   ← recursion
-write reference to the compiled version
+if node.node_tree is not CodeGen yet:
+codegen(node.node_tree)   ← recursion
+write reference to the CodeGen version
 
 ```
 
-Compilation order: **Bottom-up** (leaves first, root last) to ensure that when compiling a parent, the child already has its compiled code ready.
+CodeGen order: **Bottom-up** (leaves first, root last) to ensure that when running CodeGen on a parent, the child already has its generated code ready.
 
 ### 2.3 Handling TEX_IMAGE and UVMap
 
 When a node group contains a `ShaderNodeTexImage` with image=None or a `ShaderNodeUVMap` with uv_map="":
 
 ```python
-# Detect in compiler
+# Detect in CodeGen
 if node.type == 'TEX_IMAGE':
     label = node.label or "Image Texture"   # preserve custom label if available
     description = ...                        # retrieve from the nearest Group Input if available

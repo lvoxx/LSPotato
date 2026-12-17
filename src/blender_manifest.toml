@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "LSPotato"
-version = "2.0.1.hf1"
+version = "2.0.6"
 name = "LSPotato"
 tagline = "Utility tools for the LSCherry toon-shader project"
 maintainer = "Lvoxx"
@@ -26,7 +26,7 @@ copyright = [
   "2025 Lvoxx",
 ]
 
-# Pure-Python add-on — no compiled/platform-specific wheels are bundled, so the
+# Pure-Python add-on — no codegen/platform-specific wheels are bundled, so the
 # extension is universal (no `platforms` restriction) and ships no `wheels`.
 
 # Resources this add-on needs. Each reason is a short single sentence (<= 64

@@ -1,5 +1,5 @@
 import bpy  # type: ignore
-from bpy.app.handlers import persistent
+from bpy.app.handlers import persistent # type: ignore
 from ..utils.logger import get_logger
 from .node_impl import NodeLib
 from .node import get_node_class_by_idname
@@ -51,13 +51,15 @@ _CATEGORY_MAP: list[tuple[str, str]] = [
     
     # ── Starter Packs ──────────────────────────────────────────────────────
     ("lscherry.starters.strinova.",         "LSCherry/Starters/Strinova"),
+    ("lscherry.starters.wuthering_waves.",         "LSCherry/Starters/Wuthering Waves"),
+    ("lscherry.starters.world_builder.",         "LSCherry/Starters/World Builder"),
     ("lscherry.starters.",         "LSCherry/Starters"),
 
     # ── Standalone categories ──────────────────────────────────────────────
     ("lscherry.combiner.",        "LSCherry/Combiner"),
     ("lscherry.core.",            "LSCherry/Core"),
     ("lscherry.post_production.", "LSCherry/Post Production"),
-    ("lscherry.general.",          "LSCherry/General"),
+    ("lscherry.general.",         "LSCherry/General"),
     ("lscherry.dev.",             "LSCherry/Dev"),
     ("lscherry.plugin.",          "LSCherry/Plugin"),
     ("lscherry.vfx.",             "LSCherry/VFX"),
@@ -87,7 +89,7 @@ def _display_name(bl_label: str) -> str:
 # ---------------------------------------------------------------------------
 # Add operator
 #
-# Stock `node.add_node` builds a compiled node's tree DURING the node's init(),
+# Stock `node.add_node` builds a CodeGen node's tree DURING the node's init(),
 # inside the operator — which leaves deeply-nested sub-groups unresolved
 # ("Missing Data Block") on the very first add of a session. This thin wrapper
 # builds the whole tree up front (the same path a working "second add" takes),
@@ -226,14 +228,20 @@ def ng_register(node_classes: list):
         except Exception as e:
             logger.error(f"node_info: cannot register menu '{cls.__name__}': {e}")
 
-    bpy.types.NODE_MT_add.append(_add_to_shader_add_menu)
+    try:
+        bpy.types.NODE_MT_add.append(_add_to_shader_add_menu)
+    except Exception as e:
+        logger.error(f"node_info: cannot append Add Shader menu entry: {e}")
 
 
 def ng_unregister():
     """Unregisters every menu. Call before unregistering the node classes."""
     global _registered_menu_classes
 
-    bpy.types.NODE_MT_add.remove(_add_to_shader_add_menu)
+    try:
+        bpy.types.NODE_MT_add.remove(_add_to_shader_add_menu)
+    except Exception as e:
+        logger.debug(f"node_info: Add Shader menu entry was not registered: {e}")
 
     for cls in reversed(_registered_menu_classes):
         try:
@@ -254,6 +262,14 @@ def ng_unregister():
 
 @persistent
 def restore_undefined_nodes(dummy=None):
+    # "Skip Node Initialization" (addon preferences): leave the file's nodes as-is.
+    try:
+        from ..features.addon_preferences import is_node_init_disabled
+        if is_node_init_disabled():
+            logger.info("Restore of undefined nodes skipped — Skip Node Initialization is on.")
+            return
+    except Exception as e:  # never let the gate itself break a load handler
+        logger.warning(f"restore_undefined_nodes: skip-init check unavailable ({e}); restoring.")
     known = {cls.bl_idname for cls in NodeLib.get_node_classes()}
     if not known:
         return

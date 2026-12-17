@@ -1,12 +1,12 @@
 # LSPotato — Node Library User Manual
 
-**Version 2.0.0 | Blender 5.0+ | LSCherry Shader Nodes**
+**Version 2.0.6 | Blender 5.0+ | LSCherry Shader Nodes**
 
 ---
 
 ## 1. Overview
 
-The LSPotato add-on ships a library of Python-encoded custom shader nodes accessible directly from Blender's **Add Shader** menu. These nodes are the same node groups used by the **LSCherry** toon-shader project, compiled from `.blend` source files into Python and embedded in the add-on.
+The LSPotato add-on ships a library of Python-encoded custom shader nodes accessible directly from Blender's **Add Shader** menu. These nodes are the same node groups used by the **LSCherry** toon-shader project, CodeGen from `.blend` source files into Python and embedded in the add-on.
 
 You do not need to download a separate `.blend` file to access them — they are built programmatically the first time you add one to a material.
 

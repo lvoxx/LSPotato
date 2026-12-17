@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > VFX`
 
-> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 2 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Self-contained special-effect shaders: a sci-fi blueprint/wireframe look and a hologram look. Each is a complete surface shader rather than a modifier.
 

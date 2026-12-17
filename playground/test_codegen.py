@@ -1,9 +1,9 @@
 """
-Standalone verification for the NodeCompiler code generator.
+Standalone verification for the NodeCodeGen code generator.
 
 code_gen.py imports no `bpy`, so we can exercise generate_class() with hand-built
 `info` dicts (the same shape analyzer.analyze_node_group produces) and assert the
-generated source fixes the four reported compilation bugs:
+generated source fixes the four reported CodeGen bugs:
 
   1. Duplicate-named sockets link by INDEX, not a collapsing name.
   2. ColorRamp stops are rebuilt.
@@ -19,7 +19,7 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CODE_GEN = os.path.normpath(os.path.join(
-    _HERE, "..", "src", "features", "node_compiler", "compiler", "code_gen.py"
+    _HERE, "..", "src", "features", "node_codegen", "codegen", "code_gen.py"
 ))
 
 

@@ -2,7 +2,7 @@
 
 **Menu path:** `Add Shader > LSCherry > External > Michos > Genshin Impact`
 
-> 13 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the compiled node source — they are the ground truth.
+> 13 node(s) in this category. Socket types, defaults and ranges below are extracted directly from the CodeGen node source — they are the ground truth.
 
 Michos's Genshin Impact (`GI:`) shader set. The `Build * Package` nodes are the one-click starting points per body part (head/body/hair); the `Seperate *` and `* From Lightmap/Colormap` nodes are the lower-level steps those packages are built from — exposed so you can wire a custom setup. Driven by Genshin's packed colormap + lightmap + ramp textures.
 

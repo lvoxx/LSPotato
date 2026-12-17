@@ -1,4 +1,4 @@
-"""Dev tool: extract ground-truth socket/panel data from the compiled node
+"""Dev tool: extract ground-truth socket/panel data from the CodeGen node
 files under src/nodes/shader. Writes nodes_data.json next to this script.
 
 This needs no bpy — it parses the generated Python with `ast`. Run with a
