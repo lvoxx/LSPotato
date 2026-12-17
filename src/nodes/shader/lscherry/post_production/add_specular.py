@@ -20,7 +20,6 @@ class ShaderNodeCompiled_Add_Specular(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Factor'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Use Dot'].default_value = False
         self.inputs['Roughness'].default_value = 0.10000000149011612
@@ -34,16 +33,13 @@ class ShaderNodeCompiled_Add_Specular(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Factor = nt.interface.new_socket(name='Factor', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Factor.default_value = 1.0
         _sock_inp_Factor.min_value = 0.0
         _sock_inp_Factor.max_value = 1.0
         _sock_inp_Factor.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
         _sock_inp_Use_Dot = nt.interface.new_socket(name='Use Dot', in_out='INPUT', socket_type='NodeSocketBool')
@@ -61,7 +57,7 @@ class ShaderNodeCompiled_Add_Specular(ShaderNode):
         _sock_inp_Normal.dimensions = 3
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (1069.85, 387.96)
+        Group_Output.location = (1267.7, 406.53)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
@@ -161,18 +157,32 @@ class ShaderNodeCompiled_Add_Specular(ShaderNode):
         Math.inputs[0].default_value = 1.0
         Math.inputs[2].default_value = 0.5
 
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (253.58, 378.24)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
 
-        nt.links.new(Mix_005.outputs[2], Group_Output.inputs['Combined'])
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (1064.33, 404.22)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['Roughness'], Group_003.inputs['Roughness'])
         nt.links.new(Group.outputs['Normal'], Group_003.inputs['Normal'])
         nt.links.new(Group_Input_001.outputs['Use Dot'], Mix_002.inputs[0])
         nt.links.new(Group_003.outputs['Specular'], Mix_002.inputs[2])
         nt.links.new(Map_Range_001.outputs['Result'], Mix_002.inputs[3])
         nt.links.new(Mix_002.outputs[0], Mix_004.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Combined'], Mix_004.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_004.inputs[6])
         nt.links.new(Group_Input_002.outputs['Color'], Mix_004.inputs[7])
         nt.links.new(Group_Input_002.outputs['Factor'], Mix_005.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Combined'], Mix_005.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_005.inputs[6])
         nt.links.new(Mix_004.outputs[2], Mix_005.inputs[7])
         nt.links.new(Group_Input.outputs['Normal'], Group.inputs['Normal'])
         nt.links.new(Attribute.outputs['Vector'], Group_004.inputs['Light Dir'])
@@ -180,3 +190,6 @@ class ShaderNodeCompiled_Add_Specular(ShaderNode):
         nt.links.new(Group_004.outputs['Specular'], Map_Range_001.inputs['Value'])
         nt.links.new(Math.outputs['Value'], Map_Range_001.inputs[1])
         nt.links.new(Group_Input_003.outputs['Roughness'], Math.inputs[1])
+        nt.links.new(Group_Input_002.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_005.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])

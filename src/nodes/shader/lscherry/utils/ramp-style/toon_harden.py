@@ -21,7 +21,7 @@ class ShaderNodeCompiled_Toon_Harden(ShaderNode):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Shading'].default_value = 0.0
         self.inputs['Size'].default_value = 0.8999999761581421
-        self.inputs['Smooth'].default_value = 0.15000000596046448
+        self.inputs['Smooth'].default_value = 0.05000000074505806
         self.inputs['White Level'].default_value = 1.0
         self.inputs['Soft Shading Fac'].default_value = 1.0
 
@@ -41,12 +41,13 @@ class ShaderNodeCompiled_Toon_Harden(ShaderNode):
         _sock_inp_Shading.default_value = 0.0
         _sock_inp_Shading.min_value = -3.4028234663852886e+38
         _sock_inp_Shading.max_value = 3.4028234663852886e+38
+        _sock_inp_Shading.hide_value = True
         _sock_inp_Size = nt.interface.new_socket(name='Size', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Size.default_value = 0.8999999761581421
         _sock_inp_Size.min_value = 0.0
         _sock_inp_Size.max_value = 0.9990000128746033
         _sock_inp_Smooth = nt.interface.new_socket(name='Smooth', in_out='INPUT', socket_type='NodeSocketFloat')
-        _sock_inp_Smooth.default_value = 0.15000000596046448
+        _sock_inp_Smooth.default_value = 0.05000000074505806
         _sock_inp_Smooth.min_value = 0.0
         _sock_inp_Smooth.max_value = 1.0
         _sock_inp_White_Level = nt.interface.new_socket(name='White Level', in_out='INPUT', socket_type='NodeSocketFloat')

@@ -23,12 +23,17 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         self.inputs['Shadow Color'].default_value = (0.177734375, 0.0, 0.0, 1.0)
         self.inputs['SSS Color'].default_value = (0.7484369277954102, 0.1325332671403885, 0.0, 1.0)
         self.inputs['Rim Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+        self.inputs['Shadow Level'].default_value = 1
         self.inputs['Alpha'].default_value = 1.0
         self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
-        self.inputs['Back Color'].default_value = (0.0, 0.04392065852880478, 0.42326757311820984, 1.0)
+        self.inputs['Back Color'].default_value = (0.0, 0.0368894562125206, 0.25818297266960144, 1.0)
+        self.inputs['Rim Opacity'].default_value = 1.0
         self.inputs['Rim Strength'].default_value = 0.5
-        self.inputs['Rim Size'].default_value = 0.30000001192092896
+        self.inputs['Rim Size'].default_value = 0.10000000149011612
         self.inputs['Rim Smooth'].default_value = 0.5
+        self.inputs['LineArt Opacity'].default_value = 1.0
+        self.inputs['LineArt Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+        self.inputs['LineArt Thickness'].default_value = 0.05000000074505806
         self.inputs['Specular Color'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Specular Tint'].default_value = 0.0
         self.inputs['Roughness'].default_value = 0.10000000149011612
@@ -36,17 +41,14 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         self.inputs['Emission'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Emission Strength'].default_value = 1.0
         self.inputs['Disable Toon Style'].default_value = False
-        self.inputs['Toon Style'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Disable SSS Style'].default_value = False
-        self.inputs['SSS Style'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Disable Back Style'].default_value = False
-        self.inputs['Back Style'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Enable Custom Ramp'].default_value = False
         self.inputs['Custom Ramp'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Blend With Custom Ramp'].default_value = 1.0
         self.inputs['MatCap Fac'].default_value = 0.0
         self.inputs['MatCap Color'].default_value = (1.0, 1.0, 1.0, 1.0)
-        self.inputs['MatCap Alpha'].default_value = 1.0
+        self.inputs['MatCap Blend BaseColor'].default_value = 1.0
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -58,29 +60,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
 
         _sock_out_Shader = nt.interface.new_socket(name='Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
         _sock_out_Shader.hide_value = True
-        _sock_out_To_AgX = nt.interface.new_socket(name='To AgX', in_out='OUTPUT', socket_type='NodeSocketShader')
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
-        _sock_out_Combined.hide_value = True
-        _sock_out_Alpha = nt.interface.new_socket(name='Alpha', in_out='OUTPUT', socket_type='NodeSocketFloat')
-        _sock_out_Alpha.default_value = 0.5
-        _sock_out_Alpha.min_value = 0.0
-        _sock_out_Alpha.max_value = 1.0
-        _sock_out_Alpha.subtype = 'FACTOR'
-        _sock_out_Diffuse_Mask = nt.interface.new_socket(name='Diffuse Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Diffuse_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_Post_Diffuse_Mask = nt.interface.new_socket(name='Post Diffuse Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Post_Diffuse_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_Post_Diffuse_Mask.hide_value = True
-        _sock_out_SSS_Mask = nt.interface.new_socket(name='SSS Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_SSS_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_SSS_Mask.hide_value = True
-        _sock_out_Rim_Mask = nt.interface.new_socket(name='Rim Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Rim_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_Back_Mask = nt.interface.new_socket(name='Back Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Back_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_Light_Sources_Mask = nt.interface.new_socket(name='Light Sources Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Light_Sources_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Base_Color = nt.interface.new_socket(name='Base Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Base_Color.default_value = (1.0, 0.0, 0.0, 1.0)
         _sock_inp_Shadow_Color = nt.interface.new_socket(name='Shadow Color', in_out='INPUT', socket_type='NodeSocketColor')
@@ -89,6 +69,10 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         _sock_inp_SSS_Color.default_value = (0.7484369277954102, 0.1325332671403885, 0.0, 1.0)
         _sock_inp_Rim_Color = nt.interface.new_socket(name='Rim Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Rim_Color.default_value = (1.0, 1.0, 1.0, 1.0)
+        _sock_inp_Shadow_Level = nt.interface.new_socket(name='Shadow Level', in_out='INPUT', socket_type='NodeSocketInt')
+        _sock_inp_Shadow_Level.default_value = 1
+        _sock_inp_Shadow_Level.min_value = 1
+        _sock_inp_Shadow_Level.max_value = 100
         _sock_inp_Alpha = nt.interface.new_socket(name='Alpha', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Alpha.default_value = 1.0
         _sock_inp_Alpha.min_value = 0.0
@@ -103,21 +87,39 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         _panel_Dot = nt.interface.new_panel(name='Dot', default_closed=True)
         _panel_Dot.description = 'Panel of Dot product uses only'
         _sock_inp_Back_Color = nt.interface.new_socket(name='Back Color', in_out='INPUT', socket_type='NodeSocketColor', parent=_panel_Dot)
-        _sock_inp_Back_Color.default_value = (0.0, 0.04392065852880478, 0.42326757311820984, 1.0)
+        _sock_inp_Back_Color.default_value = (0.0, 0.0368894562125206, 0.25818297266960144, 1.0)
         _panel_Rim = nt.interface.new_panel(name='Rim', default_closed=True)
+        _sock_inp_Rim_Opacity = nt.interface.new_socket(name='Rim Opacity', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_Rim)
+        _sock_inp_Rim_Opacity.default_value = 1.0
+        _sock_inp_Rim_Opacity.min_value = 0.0
+        _sock_inp_Rim_Opacity.max_value = 1.0
+        _sock_inp_Rim_Opacity.subtype = 'FACTOR'
         _sock_inp_Rim_Strength = nt.interface.new_socket(name='Rim Strength', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_Rim)
         _sock_inp_Rim_Strength.default_value = 0.5
         _sock_inp_Rim_Strength.min_value = 0.0
         _sock_inp_Rim_Strength.max_value = 10.0
         _sock_inp_Rim_Strength.subtype = 'FACTOR'
         _sock_inp_Rim_Size = nt.interface.new_socket(name='Rim Size', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_Rim)
-        _sock_inp_Rim_Size.default_value = 0.30000001192092896
+        _sock_inp_Rim_Size.default_value = 0.10000000149011612
         _sock_inp_Rim_Size.min_value = 0.0
         _sock_inp_Rim_Size.max_value = 1.0
         _sock_inp_Rim_Smooth = nt.interface.new_socket(name='Rim Smooth', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_Rim)
         _sock_inp_Rim_Smooth.default_value = 0.5
         _sock_inp_Rim_Smooth.min_value = 0.0
         _sock_inp_Rim_Smooth.max_value = 1.0
+        _panel_LineArt = nt.interface.new_panel(name='LineArt', default_closed=True)
+        _sock_inp_LineArt_Opacity = nt.interface.new_socket(name='LineArt Opacity', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_LineArt)
+        _sock_inp_LineArt_Opacity.default_value = 1.0
+        _sock_inp_LineArt_Opacity.min_value = 0.0
+        _sock_inp_LineArt_Opacity.max_value = 1.0
+        _sock_inp_LineArt_Opacity.subtype = 'FACTOR'
+        _sock_inp_LineArt_Color = nt.interface.new_socket(name='LineArt Color', in_out='INPUT', socket_type='NodeSocketColor', parent=_panel_LineArt)
+        _sock_inp_LineArt_Color.default_value = (1.0, 1.0, 1.0, 1.0)
+        _sock_inp_LineArt_Thickness = nt.interface.new_socket(name='LineArt Thickness', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_LineArt)
+        _sock_inp_LineArt_Thickness.default_value = 0.05000000074505806
+        _sock_inp_LineArt_Thickness.min_value = 0.0
+        _sock_inp_LineArt_Thickness.max_value = 1.0
+        _sock_inp_LineArt_Thickness.subtype = 'FACTOR'
         _panel_Specular = nt.interface.new_panel(name='Specular', default_closed=True)
         _panel_Specular.description = 'Specular Panel'
         _sock_inp_Specular_Color = nt.interface.new_socket(name='Specular Color', in_out='INPUT', socket_type='NodeSocketColor', parent=_panel_Specular)
@@ -146,31 +148,16 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         _panel_Stylized_Ramp = nt.interface.new_panel(name='Stylized Ramp', default_closed=True)
         _sock_inp_Disable_Toon_Style = nt.interface.new_socket(name='Disable Toon Style', in_out='INPUT', socket_type='NodeSocketBool', parent=_panel_Stylized_Ramp)
         _sock_inp_Disable_Toon_Style.default_value = False
-        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketVector', parent=_panel_Stylized_Ramp)
-        _sock_inp_Toon_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Toon_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Toon_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Toon_Style.subtype = 'XYZ'
+        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketBundle', parent=_panel_Stylized_Ramp)
         _sock_inp_Toon_Style.hide_value = True
-        _sock_inp_Toon_Style.dimensions = 3
         _sock_inp_Disable_SSS_Style = nt.interface.new_socket(name='Disable SSS Style', in_out='INPUT', socket_type='NodeSocketBool', parent=_panel_Stylized_Ramp)
         _sock_inp_Disable_SSS_Style.default_value = False
-        _sock_inp_SSS_Style = nt.interface.new_socket(name='SSS Style', in_out='INPUT', socket_type='NodeSocketVector', parent=_panel_Stylized_Ramp)
-        _sock_inp_SSS_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_SSS_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_SSS_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_SSS_Style.subtype = 'XYZ'
+        _sock_inp_SSS_Style = nt.interface.new_socket(name='SSS Style', in_out='INPUT', socket_type='NodeSocketBundle', parent=_panel_Stylized_Ramp)
         _sock_inp_SSS_Style.hide_value = True
-        _sock_inp_SSS_Style.dimensions = 3
         _sock_inp_Disable_Back_Style = nt.interface.new_socket(name='Disable Back Style', in_out='INPUT', socket_type='NodeSocketBool', parent=_panel_Stylized_Ramp)
         _sock_inp_Disable_Back_Style.default_value = False
-        _sock_inp_Back_Style = nt.interface.new_socket(name='Back Style', in_out='INPUT', socket_type='NodeSocketVector', parent=_panel_Stylized_Ramp)
-        _sock_inp_Back_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Back_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Back_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Back_Style.subtype = 'XYZ'
+        _sock_inp_Back_Style = nt.interface.new_socket(name='Back Style', in_out='INPUT', socket_type='NodeSocketBundle', parent=_panel_Stylized_Ramp)
         _sock_inp_Back_Style.hide_value = True
-        _sock_inp_Back_Style.dimensions = 3
         _panel_Ramp = nt.interface.new_panel(name='Ramp', default_closed=True)
         _panel_Ramp.description = 'Section of customize Ramps'
         _sock_inp_Enable_Custom_Ramp = nt.interface.new_socket(name='Enable Custom Ramp', in_out='INPUT', socket_type='NodeSocketBool', parent=_panel_Ramp)
@@ -190,25 +177,29 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         _sock_inp_MatCap_Fac.subtype = 'FACTOR'
         _sock_inp_MatCap_Color = nt.interface.new_socket(name='MatCap Color', in_out='INPUT', socket_type='NodeSocketColor', parent=_panel_MatCap)
         _sock_inp_MatCap_Color.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_MatCap_Alpha = nt.interface.new_socket(name='MatCap Alpha', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_MatCap)
-        _sock_inp_MatCap_Alpha.default_value = 1.0
-        _sock_inp_MatCap_Alpha.min_value = 0.0
-        _sock_inp_MatCap_Alpha.max_value = 1.0
-        _sock_inp_MatCap_Alpha.subtype = 'FACTOR'
+        _sock_inp_MatCap_Blend_BaseColor = nt.interface.new_socket(name='MatCap Blend BaseColor', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_MatCap)
+        _sock_inp_MatCap_Blend_BaseColor.default_value = 1.0
+        _sock_inp_MatCap_Blend_BaseColor.min_value = 0.0
+        _sock_inp_MatCap_Blend_BaseColor.max_value = 1.0
+        _sock_inp_MatCap_Blend_BaseColor.subtype = 'FACTOR'
 
         Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Group_004.location = (114.48, 173.71)
+        Group_004.location = (274.31, 121.9)
         Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.Combined To Shader')
 
         Group_Input_002 = nt.nodes.new('NodeGroupInput')
-        Group_Input_002.location = (111.78, 28.2)
+        Group_Input_002.location = (-123.02, 57.96)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (455.53, 32.83)
+        Group_Output.location = (459.69, 53.66)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
         Group_Input.location = (-455.44, -246.47)
+
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (99.52, 30.8)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
 
         Group__Group_004 = nt.nodes.new('ShaderNodeGroup')
         Group__Group_004.location = (252.78, -692.63)
@@ -226,13 +217,14 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_001 = nt.nodes.new('ShaderNodeGroup')
         Group__Group_001.location = (253.93, -218.27)
         Group__Group_001.node_tree = ensure_node_group('.lscherry.core.Toon Core')
-        Group__Group_001.inputs[0].default_value = 1.0
-        Group__Group_001.inputs[1].default_value = 0.0
+        Group__Group_001.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+        Group__Group_001.inputs[1].default_value = 1.0
+        Group__Group_001.inputs[2].default_value = 0.0
 
         Group__Group_027 = nt.nodes.new('ShaderNodeGroup')
         Group__Group_027.location = (151.12, -84.71)
         Group__Group_027.node_tree = ensure_node_group('.lscherry.utils.bnodes.Limit Color Value')
-        Group__Group_027.inputs[2].default_value = 0.44999998807907104
+        Group__Group_027.inputs[2].default_value = 1.0
 
         Group__Mix_008 = nt.nodes.new('ShaderNodeMix')
         Group__Mix_008.location = (319.16, -66.56)
@@ -397,7 +389,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Math.inputs[2].default_value = 0.5
 
         Group__Math_001 = nt.nodes.new('ShaderNodeMath')
-        Group__Math_001.location = (5208.92, -1.98)
+        Group__Math_001.location = (5208.92, -7.29)
         Group__Math_001.label = 'Invert'
         Group__Math_001.hide = True
         Group__Math_001.operation = 'SUBTRACT'
@@ -457,7 +449,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Mix_011.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group__Mix_017 = nt.nodes.new('ShaderNodeMix')
-        Group__Mix_017.location = (6924.16, 15.01)
+        Group__Mix_017.location = (1468.33, -394.04)
         Group__Mix_017.hide = True
         Group__Mix_017.data_type = 'RGBA'
         Group__Mix_017.factor_mode = 'UNIFORM'
@@ -474,13 +466,13 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Mix_017.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group__Mix_016 = nt.nodes.new('ShaderNodeMix')
-        Group__Mix_016.location = (30.49, -35.62)
+        Group__Mix_016.location = (29.97, -35.62)
         Group__Mix_016.label = 'Combine Emission'
         Group__Mix_016.data_type = 'RGBA'
         Group__Mix_016.factor_mode = 'UNIFORM'
         Group__Mix_016.blend_type = 'ADD'
         Group__Mix_016.clamp_factor = True
-        Group__Mix_016.clamp_result = False
+        Group__Mix_016.clamp_result = True
         Group__Mix_016.inputs[0].default_value = 1.0
         Group__Mix_016.inputs[1].default_value = (0.5, 0.5, 0.5)
         Group__Mix_016.inputs[2].default_value = 0.0
@@ -497,7 +489,6 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Mix_010.blend_type = 'ADD'
         Group__Mix_010.clamp_factor = True
         Group__Mix_010.clamp_result = False
-        Group__Mix_010.inputs[0].default_value = 1.0
         Group__Mix_010.inputs[1].default_value = (0.5, 0.5, 0.5)
         Group__Mix_010.inputs[2].default_value = 0.0
         Group__Mix_010.inputs[3].default_value = 0.0
@@ -509,46 +500,9 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_009 = nt.nodes.new('ShaderNodeGroup')
         Group__Group_009.location = (29.5, -35.91)
         Group__Group_009.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Back Style')
-        Group__Group_009.inputs[4].default_value = 0.8999999761581421
-        Group__Group_009.inputs[5].default_value = 1.0
-        Group__Group_009.inputs[6].default_value = 0.75
-        Group__Group_009.inputs[7].default_value = 0.800000011920929
-
-        Group__Mix_021 = nt.nodes.new('ShaderNodeMix')
-        Group__Mix_021.location = (649.76, 144.87)
-        Group__Mix_021.label = 'Pattern'
-        Group__Mix_021.hide = True
-        Group__Mix_021.data_type = 'RGBA'
-        Group__Mix_021.factor_mode = 'UNIFORM'
-        Group__Mix_021.blend_type = 'MULTIPLY'
-        Group__Mix_021.clamp_factor = True
-        Group__Mix_021.clamp_result = False
-        Group__Mix_021.inputs[0].default_value = 1.0
-        Group__Mix_021.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Group__Mix_021.inputs[2].default_value = 0.0
-        Group__Mix_021.inputs[3].default_value = 0.0
-        Group__Mix_021.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_021.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_021.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_021.inputs[9].default_value = (0.0, 0.0, 0.0)
-
-        Group__Mix_023 = nt.nodes.new('ShaderNodeMix')
-        Group__Mix_023.location = (649.76, -136.39)
-        Group__Mix_023.label = 'Pattern'
-        Group__Mix_023.hide = True
-        Group__Mix_023.data_type = 'RGBA'
-        Group__Mix_023.factor_mode = 'UNIFORM'
-        Group__Mix_023.blend_type = 'MULTIPLY'
-        Group__Mix_023.clamp_factor = True
-        Group__Mix_023.clamp_result = False
-        Group__Mix_023.inputs[0].default_value = 1.0
-        Group__Mix_023.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Group__Mix_023.inputs[2].default_value = 0.0
-        Group__Mix_023.inputs[3].default_value = 0.0
-        Group__Mix_023.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_023.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_023.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group__Mix_023.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Group__Group_009.inputs[3].default_value = 0.8999999761581421
+        Group__Group_009.inputs[4].default_value = 1.0
+        Group__Group_009.inputs[5].default_value = 0.75
 
         Group__Mix_020 = nt.nodes.new('ShaderNodeMix')
         Group__Mix_020.location = (374.91, -272.82)
@@ -580,7 +534,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_003.node_tree = ensure_node_group('.lscherry.utils.bnodes.Blend It')
 
         Group__Group_019 = nt.nodes.new('ShaderNodeGroup')
-        Group__Group_019.location = (531.92, -814.68)
+        Group__Group_019.location = (711.6, -793.65)
         Group__Group_019.hide = True
         Group__Group_019.node_tree = ensure_node_group('.lscherry.utils.bnodes.Value Enhance')
 
@@ -600,7 +554,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Mix_018.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group__Group_013 = nt.nodes.new('ShaderNodeGroup')
-        Group__Group_013.location = (243.53, -65.35)
+        Group__Group_013.location = (159.74, -93.43)
         Group__Group_013.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
         Group__Group_013.inputs[4].default_value = 0.8999999761581421
         Group__Group_013.inputs[5].default_value = 0.10000000149011612
@@ -610,11 +564,11 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_017 = nt.nodes.new('ShaderNodeGroup')
         Group__Group_017.location = (30.2, -36.01)
         Group__Group_017.node_tree = ensure_node_group('.lscherry.utils.ramp_style.SSS Style')
-        Group__Group_017.inputs[4].default_value = 0.15000000596046448
-        Group__Group_017.inputs[5].default_value = 5.0
+        Group__Group_017.inputs[4].default_value = 0.05000000074505806
+        Group__Group_017.inputs[5].default_value = 13.5
 
         Group__Mix_007 = nt.nodes.new('ShaderNodeMix')
-        Group__Mix_007.location = (567.67, -411.49)
+        Group__Mix_007.location = (29.84, -124.15)
         Group__Mix_007.label = 'Mix Custom And Dot'
         Group__Mix_007.hide = True
         Group__Mix_007.data_type = 'RGBA'
@@ -741,11 +695,11 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Math_002 = nt.nodes.new('ShaderNodeMath')
         Group__Math_002.location = (198.16, -68.18)
         Group__Math_002.width = 151.08
-        Group__Math_002.label = 'x1.2 (Up value 4toon)'
+        Group__Math_002.label = 'x1 (Up value 4toon)'
         Group__Math_002.hide = True
         Group__Math_002.operation = 'MULTIPLY'
         Group__Math_002.use_clamp = False
-        Group__Math_002.inputs[1].default_value = 1.2000000476837158
+        Group__Math_002.inputs[1].default_value = 1.0
         Group__Math_002.inputs[2].default_value = 0.5
 
         Group__Map_Range_001 = nt.nodes.new('ShaderNodeMapRange')
@@ -900,8 +854,103 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Vector_Math_001.inputs[3].default_value = 1.0
 
         Group__Add_MatCap = nt.nodes.new('ShaderNodeGroup')
-        Group__Add_MatCap.location = (29.51, -35.51)
+        Group__Add_MatCap.location = (29.99, -71.51)
         Group__Add_MatCap.node_tree = ensure_node_group('.lscherry.post_production.Add MatCap')
+
+        Group__Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Group__Join_Combined.location = (31.6, -40.02)
+        Group__Join_Combined.hide = True
+        Group__Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Group__Join_Combined.inputs[1].default_value = 1.0
+        Group__Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Group__Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Group__Separate_Combined.location = (7971.38, 305.59)
+        Group__Separate_Combined.hide = True
+        Group__Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Group__Join_Combined_001 = nt.nodes.new('ShaderNodeGroup')
+        Group__Join_Combined_001.location = (33.28, -39.57)
+        Group__Join_Combined_001.hide = True
+        Group__Join_Combined_001.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Group__Join_Combined_001.inputs[1].default_value = 1.0
+        Group__Join_Combined_001.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined_001.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined_001.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined_001.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined_001.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Join_Combined_001.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Group__Separate_Combined_001 = nt.nodes.new('ShaderNodeGroup')
+        Group__Separate_Combined_001.location = (30.42, -271.08)
+        Group__Separate_Combined_001.hide = True
+        Group__Separate_Combined_001.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Group__Group = nt.nodes.new('ShaderNodeGroup')
+        Group__Group.location = (708.63, -827.85)
+        Group__Group.hide = True
+        Group__Group.node_tree = ensure_node_group('.lscherry.utils.separator.Make Pattern')
+
+        Group__Group_005 = nt.nodes.new('ShaderNodeGroup')
+        Group__Group_005.location = (737.87, -1103.3)
+        Group__Group_005.hide = True
+        Group__Group_005.node_tree = ensure_node_group('.lscherry.utils.separator.Make Pattern')
+
+        Group__Edge_Detection_001 = nt.nodes.new('ShaderNodeGroup')
+        Group__Edge_Detection_001.location = (31.38, -36.07)
+        Group__Edge_Detection_001.node_tree = ensure_node_group('.lscherry.utils.procedural.Edge Detection')
+        Group__Edge_Detection_001.inputs[0].default_value = 8
+
+        Group__Mix_021 = nt.nodes.new('ShaderNodeMix')
+        Group__Mix_021.location = (206.28, -115.1)
+        Group__Mix_021.hide = True
+        Group__Mix_021.data_type = 'RGBA'
+        Group__Mix_021.factor_mode = 'UNIFORM'
+        Group__Mix_021.blend_type = 'MIX'
+        Group__Mix_021.clamp_factor = True
+        Group__Mix_021.clamp_result = False
+        Group__Mix_021.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Group__Mix_021.inputs[2].default_value = 0.0
+        Group__Mix_021.inputs[3].default_value = 0.0
+        Group__Mix_021.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_021.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_021.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Mix_021.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_021.inputs[9].default_value = (0.0, 0.0, 0.0)
+
+        Group__Mix_022 = nt.nodes.new('ShaderNodeMix')
+        Group__Mix_022.location = (7021.74, 332.38)
+        Group__Mix_022.data_type = 'RGBA'
+        Group__Mix_022.factor_mode = 'UNIFORM'
+        Group__Mix_022.blend_type = 'ADD'
+        Group__Mix_022.clamp_factor = True
+        Group__Mix_022.clamp_result = False
+        Group__Mix_022.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Group__Mix_022.inputs[2].default_value = 0.0
+        Group__Mix_022.inputs[3].default_value = 0.0
+        Group__Mix_022.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_022.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_022.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_022.inputs[9].default_value = (0.0, 0.0, 0.0)
+
+        Group__Math_009 = nt.nodes.new('ShaderNodeMath')
+        Group__Math_009.location = (628.12, 43.97)
+        Group__Math_009.hide = True
+        Group__Math_009.operation = 'MULTIPLY'
+        Group__Math_009.use_clamp = False
+        Group__Math_009.inputs[2].default_value = 0.5
+
+        Group__Math_010 = nt.nodes.new('ShaderNodeMath')
+        Group__Math_010.location = (628.12, 7.53)
+        Group__Math_010.hide = True
+        Group__Math_010.operation = 'MULTIPLY'
+        Group__Math_010.use_clamp = False
+        Group__Math_010.inputs[2].default_value = 0.5
 
         Group__Group_023__Attribute_004 = nt.nodes.new('ShaderNodeAttribute')
         Group__Group_023__Attribute_004.location = (23.57, -151.28)
@@ -911,7 +960,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_023__Attribute_004.attribute_name = 'valEnh'
 
         Group__Group_023__Attribute_005 = nt.nodes.new('ShaderNodeAttribute')
-        Group__Group_023__Attribute_005.location = (-258.41, -292.87)
+        Group__Group_023__Attribute_005.location = (-258.41, -301.29)
         Group__Group_023__Attribute_005.label = 'World Color'
         Group__Group_023__Attribute_005.hide = True
         Group__Group_023__Attribute_005.attribute_type = 'GEOMETRY'
@@ -1070,6 +1119,20 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_018__Math.inputs[0].default_value = 1.0
         Group__Group_018__Math.inputs[2].default_value = 0.5
 
+        Group__Group_018__Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Group__Group_018__Separate_Combined.location = (224.78, 344.47)
+        Group__Group_018__Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Group__Group_018__Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Group__Group_018__Join_Combined.location = (1066.97, 391.86)
+        Group__Group_018__Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Group__Group_018__Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Group_018__Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Group_018__Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Group_018__Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Group_018__Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group__Group_018__Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
         Group__Group_025__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
         Group__Group_025__Attribute_001.location = (0.0, -123.16)
         Group__Group_025__Attribute_001.hide = True
@@ -1101,21 +1164,20 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         Group__Group_025__Attribute_005.attribute_name = 'fy'
 
 
-        nt.links.new(Group_Input_002.outputs['Alpha'], Group_004.inputs['Alpha'])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_004.inputs['Combined'])
         nt.links.new(Group_004.outputs['Shader'], Group_Output.inputs['Shader'])
-        nt.links.new(Group_004.outputs['To AgX'], Group_Output.inputs['To AgX'])
-        nt.links.new(Group_Input_002.outputs['Alpha'], Group_Output.inputs['Alpha'])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
+        nt.links.new(Group_Input_002.outputs['Alpha'], Join_Combined.inputs['Alpha'])
         nt.links.new(Group__Group_012.outputs['Normal'], Group__Group_004.inputs['Normal'])
         nt.links.new(Group__Group_012.outputs['Normal'], Group__Group_002.inputs['Normal'])
         nt.links.new(Group__Group_012.outputs['Normal'], Group__Group_001.inputs['Normal'])
-        nt.links.new(Group__Add_MatCap.outputs['Combined'], Group_004.inputs['Combined'])
-        nt.links.new(Group__Add_MatCap.outputs['Combined'], Group_Output.inputs['Combined'])
-        nt.links.new(Group__Group_002.outputs['NdotL'], Group_Output.inputs['Diffuse Mask'])
-        nt.links.new(Group__Group_019.outputs['Enhanced Shading'], Group_Output.inputs['Post Diffuse Mask'])
-        nt.links.new(Group__Group_017.outputs['Shading'], Group_Output.inputs['SSS Mask'])
-        nt.links.new(Group__Map_Range_007.outputs['Result'], Group_Output.inputs['Rim Mask'])
-        nt.links.new(Group__Mix_023.outputs[2], Group_Output.inputs['Back Mask'])
-        nt.links.new(Group__Group_001.outputs['Toon'], Group_Output.inputs['Light Sources Mask'])
+        nt.links.new(Group__Separate_Combined.outputs['Combined'], Join_Combined.inputs['Combined'])
+        nt.links.new(Group__Group_002.outputs['NdotL'], Join_Combined.inputs['Diffuse Mask'])
+        nt.links.new(Group__Group_019.outputs['Enhanced Shading'], Join_Combined.inputs['Post Diffuse Mask'])
+        nt.links.new(Group__Group_005.outputs['Shading'], Join_Combined.inputs['SSS Mask'])
+        nt.links.new(Group__Map_Range_007.outputs['Result'], Join_Combined.inputs['Rim Mask'])
+        nt.links.new(Group__Mix_019.outputs[2], Join_Combined.inputs['Back Mask'])
+        nt.links.new(Group__Group_001.outputs['Toon'], Join_Combined.inputs['Light Sources Mask'])
         nt.links.new(Group_Input.outputs['Back Color'], Group__Group_027.inputs['Target Color'])
         nt.links.new(Group_Input.outputs['Base Color'], Group__Group_027.inputs['Limit Color'])
         nt.links.new(Group__Mix_025.outputs[2], Group__Mix_008.inputs[6])
@@ -1141,7 +1203,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group__Map_Range_001.outputs['Result'], Group__Mix_012.inputs[7])
         nt.links.new(Group__Mix_006.outputs[2], Group__Mix_013.inputs[6])
         nt.links.new(Group__Map_Range_001.outputs['Result'], Group__Mix_013.inputs[7])
-        nt.links.new(Group__Group_017.outputs['Shading'], Group__Math.inputs[0])
+        nt.links.new(Group__Group_005.outputs['Shading'], Group__Math.inputs[0])
         nt.links.new(Group_Input.outputs['Enable Custom Ramp'], Group__Math_001.inputs[1])
         nt.links.new(Group__Math_001.outputs['Value'], Group__Math_003.inputs[0])
         nt.links.new(Group__Math.outputs['Value'], Group__Math_003.inputs[1])
@@ -1155,17 +1217,15 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group__Mix_014.outputs[2], Group__Mix_011.inputs[7])
         nt.links.new(Group_Input.outputs['Emission'], Group__Mix_017.inputs[6])
         nt.links.new(Group_Input.outputs['Emission Strength'], Group__Mix_017.inputs[7])
-        nt.links.new(Group__Mix_010.outputs[2], Group__Mix_016.inputs[6])
+        nt.links.new(Group__Mix_022.outputs[2], Group__Mix_016.inputs[6])
         nt.links.new(Group__Mix_017.outputs[2], Group__Mix_016.inputs[7])
+        nt.links.new(Group_Input.outputs['Rim Opacity'], Group__Mix_010.inputs[0])
+        nt.links.new(Group__Separate_Combined_001.outputs['Combined'], Group__Mix_010.inputs[6])
         nt.links.new(Group__Mix_015.outputs[2], Group__Mix_010.inputs[7])
         nt.links.new(Group_Input.outputs['Disable Back Style'], Group__Group_009.inputs['Disable Back Style'])
-        nt.links.new(Group__Mix_023.outputs[2], Group__Group_009.inputs['Shading'])
-        nt.links.new(Group__Group_008.outputs['Fresnel'], Group__Group_009.inputs['Fresnel (Required)'])
+        nt.links.new(Group__Mix_019.outputs[2], Group__Group_009.inputs['Shading'])
         nt.links.new(Group_Input.outputs['Back Style'], Group__Group_009.inputs['Back Style'])
-        nt.links.new(Group__Mix_007.outputs[2], Group__Mix_021.inputs[6])
-        nt.links.new(Group_Input.outputs['Pattern'], Group__Mix_021.inputs[7])
-        nt.links.new(Group__Mix_019.outputs[2], Group__Mix_023.inputs[6])
-        nt.links.new(Group_Input.outputs['Pattern'], Group__Mix_023.inputs[7])
+        nt.links.new(Group__Group_008.outputs['Fresnel'], Group__Group_009.inputs['Mix With Fresnel'])
         nt.links.new(Group__Invert_Color_001.outputs['Color'], Group__Mix_020.inputs[0])
         nt.links.new(Group_Input.outputs['Base Color'], Group__Mix_020.inputs[6])
         nt.links.new(Group_Input.outputs['Shadow Color'], Group__Mix_020.inputs[7])
@@ -1173,17 +1233,17 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group_Input.outputs['Blend With Custom Ramp'], Group__Group_003.inputs['Fac'])
         nt.links.new(Group__Mix_020.outputs[2], Group__Group_003.inputs['Color A'])
         nt.links.new(Group__Combine_Color.outputs['Color'], Group__Group_003.inputs['Color B'])
-        nt.links.new(Group__Group_013.outputs['Shading'], Group__Group_019.inputs['Shading'])
+        nt.links.new(Group__Group.outputs['Shading'], Group__Group_019.inputs['Shading'])
         nt.links.new(Group__Group_003.outputs['Color'], Group__Mix_018.inputs[6])
         nt.links.new(Group__Mix_001.outputs[2], Group__Mix_018.inputs[7])
-        nt.links.new(Group_Input.outputs['Disable Toon Style'], Group__Group_013.inputs['Disable Toon Style'])
-        nt.links.new(Group__Mix_021.outputs[2], Group__Group_013.inputs['Shading'])
-        nt.links.new(Group__Group_008.outputs['Fresnel'], Group__Group_013.inputs['Fresnel (Required)'])
         nt.links.new(Group_Input.outputs['Toon Style'], Group__Group_013.inputs['Toon Style'])
-        nt.links.new(Group_Input.outputs['Disable SSS Style'], Group__Group_017.inputs['Disable SSS Style'])
-        nt.links.new(Group__Mix_021.outputs[2], Group__Group_017.inputs['Shading'])
+        nt.links.new(Group_Input.outputs['Shadow Level'], Group__Group_013.inputs['Shadow Level'])
+        nt.links.new(Group__Math_009.outputs['Value'], Group__Group_013.inputs['Disable Toon Style'])
+        nt.links.new(Group__Mix_007.outputs[2], Group__Group_013.inputs['Shading'])
+        nt.links.new(Group__Math_010.outputs['Value'], Group__Group_017.inputs['Disable SSS Style'])
         nt.links.new(Group__Group_013.outputs['Toon Style'], Group__Group_017.inputs['Toon Style (If only using Toon Style)'])
         nt.links.new(Group_Input.outputs['SSS Style'], Group__Group_017.inputs['SSS Style'])
+        nt.links.new(Group__Mix_007.outputs[2], Group__Group_017.inputs['Shading'])
         nt.links.new(Group_Input.outputs['Enable Custom Ramp'], Group__Mix_007.inputs[0])
         nt.links.new(Group__Group_002.outputs['NdotL'], Group__Mix_007.inputs[6])
         nt.links.new(Group_Input.outputs['Custom Ramp'], Group__Mix_007.inputs[7])
@@ -1191,7 +1251,7 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group__Group_004.outputs['NdotL'], Group__Mix_019.inputs[7])
         nt.links.new(Group_Input.outputs['Normal'], Group__Group_012.inputs['Normal'])
         nt.links.new(Group_Input.outputs['Roughness'], Group__Group_008.inputs['Roughness'])
-        nt.links.new(Group__Group_017.outputs['Shading'], Group__Mix_024.inputs[6])
+        nt.links.new(Group__Group_005.outputs['Shading'], Group__Mix_024.inputs[6])
         nt.links.new(Group__Mix.outputs[0], Group__Mix_024.inputs[7])
         nt.links.new(Group__Separate_Color.outputs['Blue'], Group__Mix.inputs[2])
         nt.links.new(Group__Group_001.outputs['Toon'], Group__Separate_Color.inputs['Color'])
@@ -1223,9 +1283,28 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group_Input.outputs['Rim Smooth'], Group__Math_007.inputs[0])
         nt.links.new(Group_Input.outputs['Rim Size'], Group__Map_Range.inputs['Value'])
         nt.links.new(Group_Input.outputs['MatCap Fac'], Group__Add_MatCap.inputs['Fac'])
-        nt.links.new(Group__Mix_016.outputs[2], Group__Add_MatCap.inputs['Combined'])
+        nt.links.new(Group__Join_Combined.outputs['Combined'], Group__Add_MatCap.inputs['Combined'])
         nt.links.new(Group_Input.outputs['MatCap Color'], Group__Add_MatCap.inputs['MatCap Color'])
-        nt.links.new(Group_Input.outputs['MatCap Alpha'], Group__Add_MatCap.inputs['MatCap Alpha'])
+        nt.links.new(Group_Input.outputs['MatCap Blend BaseColor'], Group__Add_MatCap.inputs['MatCap Blend BaseColor'])
+        nt.links.new(Group__Group_012.outputs['Normal'], Group__Add_MatCap.inputs['Normal'])
+        nt.links.new(Group__Mix_016.outputs[2], Group__Join_Combined.inputs['Combined'])
+        nt.links.new(Group__Add_MatCap.outputs['Combined'], Group__Separate_Combined.inputs['Combined'])
+        nt.links.new(Group__Mix_011.outputs[2], Group__Join_Combined_001.inputs['Combined'])
+        nt.links.new(Group__Group_013.outputs['Shading'], Group__Group.inputs['Shading'])
+        nt.links.new(Group_Input.outputs['Pattern'], Group__Group.inputs['Pattern'])
+        nt.links.new(Group__Group_017.outputs['Shading'], Group__Group_005.inputs['Shading'])
+        nt.links.new(Group_Input.outputs['Pattern'], Group__Group_005.inputs['Pattern'])
+        nt.links.new(Group_Input.outputs['LineArt Thickness'], Group__Edge_Detection_001.inputs['Thickness'])
+        nt.links.new(Group__Group_012.outputs['Normal'], Group__Edge_Detection_001.inputs['Normal'])
+        nt.links.new(Group__Edge_Detection_001.outputs['Co-Planar Delta'], Group__Mix_021.inputs[0])
+        nt.links.new(Group_Input.outputs['LineArt Color'], Group__Mix_021.inputs[7])
+        nt.links.new(Group_Input.outputs['LineArt Opacity'], Group__Mix_022.inputs[0])
+        nt.links.new(Group__Mix_010.outputs[2], Group__Mix_022.inputs[6])
+        nt.links.new(Group__Mix_021.outputs[2], Group__Mix_022.inputs[7])
+        nt.links.new(Group_Input.outputs['Enable Custom Ramp'], Group__Math_009.inputs[0])
+        nt.links.new(Group_Input.outputs['Disable Toon Style'], Group__Math_009.inputs[1])
+        nt.links.new(Group_Input.outputs['Enable Custom Ramp'], Group__Math_010.inputs[0])
+        nt.links.new(Group_Input.outputs['Disable SSS Style'], Group__Math_010.inputs[1])
         nt.links.new(Group__Group_023__Math_003.outputs['Value'], Group__Mix_018.inputs[0])
         nt.links.new(Group__Group_023__Math_003.outputs['Value'], Group__Mix.inputs[0])
         nt.links.new(Group__Group_023__Math_003.outputs['Value'], Group__Mix_026.inputs[0])
@@ -1240,19 +1319,22 @@ class ShaderNodeCompiled_Make_Toon(ShaderNode):
         nt.links.new(Group__Group_023__Attribute_008.outputs['Factor'], Group__Group_023__Math_001.inputs[0])
         nt.links.new(Group__Group_023__Attribute_008.outputs['Factor'], Group__Group_023__Math_002.inputs[0])
         nt.links.new(Group__Group_023__Math.outputs['Value'], Group__Group_023__Math_003.inputs[1])
-        nt.links.new(Group__Group_018__Mix_005.outputs[2], Group__Mix_010.inputs[6])
+        nt.links.new(Group__Group_018__Join_Combined.outputs['Combined'], Group__Separate_Combined_001.inputs['Combined'])
         nt.links.new(Group__Group_018__Map_Range_001.outputs['Result'], Group__Group_018__Mix_004.inputs[0])
-        nt.links.new(Group__Mix_011.outputs[2], Group__Group_018__Mix_004.inputs[6])
+        nt.links.new(Group__Group_018__Separate_Combined.outputs['Combined'], Group__Group_018__Mix_004.inputs[6])
         nt.links.new(Group_Input.outputs['Specular Color'], Group__Group_018__Mix_004.inputs[7])
         nt.links.new(Group__Math_005.outputs['Value'], Group__Group_018__Mix_005.inputs[0])
-        nt.links.new(Group__Mix_011.outputs[2], Group__Group_018__Mix_005.inputs[6])
+        nt.links.new(Group__Group_018__Separate_Combined.outputs['Combined'], Group__Group_018__Mix_005.inputs[6])
         nt.links.new(Group__Group_018__Mix_004.outputs[2], Group__Group_018__Mix_005.inputs[7])
-        nt.links.new(Group_Input.outputs['Normal'], Group__Group_018__Group.inputs['Normal'])
+        nt.links.new(Group__Group_012.outputs['Normal'], Group__Group_018__Group.inputs['Normal'])
         nt.links.new(Group__Group_018__Attribute.outputs['Vector'], Group__Group_018__Group_004.inputs['Light Dir'])
         nt.links.new(Group__Group_018__Group.outputs['Normal'], Group__Group_018__Group_004.inputs['Normal'])
         nt.links.new(Group__Group_018__Group_004.outputs['Specular'], Group__Group_018__Map_Range_001.inputs['Value'])
         nt.links.new(Group__Group_018__Math.outputs['Value'], Group__Group_018__Map_Range_001.inputs[1])
         nt.links.new(Group_Input.outputs['Roughness'], Group__Group_018__Math.inputs[1])
+        nt.links.new(Group__Join_Combined_001.outputs['Combined'], Group__Group_018__Separate_Combined.inputs['Combined'])
+        nt.links.new(Group__Group_018__Mix_005.outputs[2], Group__Group_018__Join_Combined.inputs['Combined'])
+        nt.links.new(Group__Group_018__Separate_Combined.outputs['Alpha'], Group__Group_018__Join_Combined.inputs['Alpha'])
         nt.links.new(Group__Group_025__Attribute_002.outputs['Vector'], Group__Group_002.inputs['Light Dir'])
         nt.links.new(Group__Group_025__Attribute_002.outputs['Vector'], Group__Group_028.inputs['Light Dir'])
         nt.links.new(Group__Group_025__Attribute_003.outputs['Vector'], Group__Group_004.inputs['Light Dir'])

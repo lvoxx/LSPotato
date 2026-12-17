@@ -77,12 +77,14 @@ class ShaderNodeCompiled_Random_Color(ShaderNode):
         _cr.hue_interpolation = 'NEAR'
         while len(_cr.elements) > 1:
             _cr.elements.remove(_cr.elements[-1])
-        _cr.elements[0].position = 0.004545454401522875
-        _cr.elements[0].color = (0.0, 0.8594730496406555, 0.3326334059238434, 1.0)
-        _e = _cr.elements.new(0.6636363863945007)
-        _e.color = (0.7697870135307312, 0.7350302934646606, 0.0, 1.0)
+        _cr.elements[0].position = 0.0
+        _cr.elements[0].color = (0.0, 0.0, 1.0, 1.0)
+        _e = _cr.elements.new(0.3333333432674408)
+        _e.color = (0.0, 1.0, 0.0, 1.0)
+        _e = _cr.elements.new(0.6666666865348816)
+        _e.color = (1.0, 0.0, 0.0, 1.0)
         _e = _cr.elements.new(1.0)
-        _e.color = (0.3449397385120392, 0.0, 0.8406457304954529, 1.0)
+        _e.color = (0.0, 0.0, 1.0, 1.0)
 
 
         nt.links.new(Hue_Saturation_Value.outputs['Color'], Group_Output.inputs['Color'])

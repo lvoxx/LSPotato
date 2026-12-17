@@ -26,7 +26,6 @@ class ShaderNodeCompiled_Plugin__Half_Checker_Hatching_Pattern(ShaderNode):
         self.inputs['Detail Roughness'].default_value = 0.5
         self.inputs['Phase Offset'].default_value = 0.0
         self.inputs['Enable Light Blend'].default_value = False
-        self.inputs['Toon Style'].default_value = (0.0, 0.0, 0.0)
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -67,13 +66,7 @@ class ShaderNodeCompiled_Plugin__Half_Checker_Hatching_Pattern(ShaderNode):
         _sock_inp_Phase_Offset.max_value = 1000.0
         _sock_inp_Enable_Light_Blend = nt.interface.new_socket(name='Enable Light Blend', in_out='INPUT', socket_type='NodeSocketBool')
         _sock_inp_Enable_Light_Blend.default_value = False
-        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketVector')
-        _sock_inp_Toon_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Toon_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Toon_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Toon_Style.subtype = 'XYZ'
-        _sock_inp_Toon_Style.hide_value = True
-        _sock_inp_Toon_Style.dimensions = 3
+        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketBundle')
 
         Math_001 = nt.nodes.new('ShaderNodeMath')
         Math_001.location = (406.53, -39.61)
@@ -111,8 +104,8 @@ class ShaderNodeCompiled_Plugin__Half_Checker_Hatching_Pattern(ShaderNode):
         Toon_Style = nt.nodes.new('ShaderNodeGroup')
         Toon_Style.location = (222.88, -35.61)
         Toon_Style.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
-        Toon_Style.inputs[0].default_value = False
-        Toon_Style.inputs[2].default_value = 0.0
+        Toon_Style.inputs[1].default_value = 1
+        Toon_Style.inputs[2].default_value = False
         Toon_Style.inputs[4].default_value = 0.5
         Toon_Style.inputs[5].default_value = 0.20000000298023224
         Toon_Style.inputs[6].default_value = 0.6499999761581421
@@ -203,8 +196,8 @@ class ShaderNodeCompiled_Plugin__Half_Checker_Hatching_Pattern(ShaderNode):
         nt.links.new(Mix.outputs[0], Group_Output.inputs['Pattern'])
         nt.links.new(Math_001.outputs['Value'], Math.inputs[0])
         nt.links.new(Toon_Style.outputs['Shading'], Math.inputs[1])
-        nt.links.new(Math_003.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_002.outputs['Toon Style'], Toon_Style.inputs['Toon Style'])
+        nt.links.new(Math_003.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_001.outputs['Enable Light Blend'], Mix.inputs[0])
         nt.links.new(Math_001.outputs['Value'], Mix.inputs[2])
         nt.links.new(Math_004.outputs['Value'], Mix.inputs[3])

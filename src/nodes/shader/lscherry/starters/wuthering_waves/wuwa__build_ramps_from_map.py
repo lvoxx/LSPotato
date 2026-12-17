@@ -31,6 +31,10 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         )
         nt.color_tag = 'VECTOR'
 
+        _sock_out_Deprecated = nt.interface.new_socket(name='Deprecated', in_out='OUTPUT', socket_type='NodeSocketShader')
+        _sock_out_Deprecated.hide_value = True
+        _sock_out_Use_WuWa__Build_Ramps_From_Map__10_Slots = nt.interface.new_socket(name='Use WuWa: Build Ramps From Map [10 Slots]', in_out='OUTPUT', socket_type='NodeSocketShader')
+        _sock_out_Use_WuWa__Build_Ramps_From_Map__10_Slots.hide_value = True
         _sock_out_UV1_1 = nt.interface.new_socket(name='UV1-1', in_out='OUTPUT', socket_type='NodeSocketVector')
         _sock_out_UV1_1.default_value = (0.0, 0.0, 0.0)
         _sock_out_UV1_1.min_value = -3.4028234663852886e+38
@@ -81,6 +85,10 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         _sock_out_UV2_5.min_value = -3.4028234663852886e+38
         _sock_out_UV2_5.max_value = 3.4028234663852886e+38
         _sock_out_UV2_5.dimensions = 3
+        _sock_inp_Deprecated = nt.interface.new_socket(name='Deprecated', in_out='INPUT', socket_type='NodeSocketShader')
+        _sock_inp_Deprecated.hide_value = True
+        _sock_inp_Use_WuWa__Build_Ramps_From_Map__10_Slots = nt.interface.new_socket(name='Use WuWa: Build Ramps From Map [10 Slots]', in_out='INPUT', socket_type='NodeSocketShader')
+        _sock_inp_Use_WuWa__Build_Ramps_From_Map__10_Slots.hide_value = True
         _sock_inp_Toon = nt.interface.new_socket(name='Toon', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Toon.default_value = 0.0
         _sock_inp_Toon.min_value = 0.0
@@ -113,7 +121,7 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (924.28, 159.5)
+        Group_Output.location = (1031.17, 250.57)
         Group_Output.is_active_output = True
 
         Group_009 = nt.nodes.new('ShaderNodeGroup')
@@ -208,6 +216,7 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
 
         Value_010 = nt.nodes.new('ShaderNodeValue')
         Value_010.location = (113.41, 425.09)
+        Value_010.label = 'Left Half'
         Value_010.outputs[0].default_value = 0.0
 
         Combine_XYZ_010 = nt.nodes.new('ShaderNodeCombineXYZ')
@@ -266,10 +275,22 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         Mapping_014.vector_type = 'POINT'
         Mapping_014.inputs[2].default_value = (0.0, 0.0, 0.0)
 
+        Value_011 = nt.nodes.new('ShaderNodeValue')
+        Value_011.location = (113.41, 361.31)
+        Value_011.label = 'Right Half'
+        Value_011.outputs[0].default_value = 1.0
+
+        Deprecated = nt.nodes.new('ShaderNodeGroup')
+        Deprecated.location = (282.69, 649.54)
+        Deprecated.width = 250.0
+        Deprecated.node_tree = ensure_node_group('.lscherry.dev.Deprecated')
+
 
         nt.links.new(Group_Input.outputs['Shadow Factor'], Mix.inputs[0])
         nt.links.new(Group_Input.outputs['Toon'], Mix.inputs[6])
         nt.links.new(Group_Input.outputs['Shadow Mask'], Mix.inputs[7])
+        nt.links.new(Deprecated.outputs['Deprecated'], Group_Output.inputs['Deprecated'])
+        nt.links.new(Deprecated.outputs['USE NEW NODE BELOW INSTEAD'], Group_Output.inputs['Use WuWa: Build Ramps From Map [10 Slots]'])
         nt.links.new(Mapping_005.outputs['Vector'], Group_Output.inputs['UV1-1'])
         nt.links.new(Mapping_006.outputs['Vector'], Group_Output.inputs['UV1-2'])
         nt.links.new(Mapping_007.outputs['Vector'], Group_Output.inputs['UV1-3'])
@@ -306,15 +327,15 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         nt.links.new(Value_006.outputs['Value'], Combine_XYZ_008.inputs['Y'])
         nt.links.new(Value_010.outputs['Value'], Combine_XYZ_009.inputs['X'])
         nt.links.new(Value_005.outputs['Value'], Combine_XYZ_009.inputs['Y'])
-        nt.links.new(Value_010.outputs['Value'], Combine_XYZ_010.inputs['X'])
+        nt.links.new(Value_011.outputs['Value'], Combine_XYZ_010.inputs['X'])
         nt.links.new(Value_009.outputs['Value'], Combine_XYZ_010.inputs['Y'])
-        nt.links.new(Value_010.outputs['Value'], Combine_XYZ_011.inputs['X'])
+        nt.links.new(Value_011.outputs['Value'], Combine_XYZ_011.inputs['X'])
         nt.links.new(Value_008.outputs['Value'], Combine_XYZ_011.inputs['Y'])
-        nt.links.new(Value_010.outputs['Value'], Combine_XYZ_012.inputs['X'])
+        nt.links.new(Value_011.outputs['Value'], Combine_XYZ_012.inputs['X'])
         nt.links.new(Value_007.outputs['Value'], Combine_XYZ_012.inputs['Y'])
-        nt.links.new(Value_010.outputs['Value'], Combine_XYZ_013.inputs['X'])
+        nt.links.new(Value_011.outputs['Value'], Combine_XYZ_013.inputs['X'])
         nt.links.new(Value_006.outputs['Value'], Combine_XYZ_013.inputs['Y'])
-        nt.links.new(Value_010.outputs['Value'], Combine_XYZ_014.inputs['X'])
+        nt.links.new(Value_011.outputs['Value'], Combine_XYZ_014.inputs['X'])
         nt.links.new(Value_005.outputs['Value'], Combine_XYZ_014.inputs['Y'])
         nt.links.new(Group_009.outputs['UV'], Mapping_010.inputs['Vector'])
         nt.links.new(Combine_XYZ_014.outputs['Vector'], Mapping_010.inputs['Location'])
@@ -330,3 +351,5 @@ class ShaderNodeCompiled_WuWa__Build_Ramps_From_Map(ShaderNode):
         nt.links.new(Group_009.outputs['UV'], Mapping_014.inputs['Vector'])
         nt.links.new(Combine_XYZ_010.outputs['Vector'], Mapping_014.inputs['Location'])
         nt.links.new(Combine_XYZ.outputs['Vector'], Mapping_014.inputs['Scale'])
+        nt.links.new(Group_Input.outputs['Deprecated'], Deprecated.inputs['Deprecated'])
+        nt.links.new(Group_Input.outputs['Use WuWa: Build Ramps From Map [10 Slots]'], Deprecated.inputs['USE NEW NODE BELOW INSTEAD'])

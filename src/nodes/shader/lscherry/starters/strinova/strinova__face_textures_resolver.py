@@ -84,7 +84,7 @@ class ShaderNodeCompiled_Strinova__Face_Textures_Resolver(ShaderNode):
         Image_Texture_001.projection_blend = 0.0
         Image_Texture_001.extension = 'REPEAT'
 
-        lscherry_utils_procedural_Build_Face_Ramp = nt.nodes.new('ShaderNodeCompiled_Build_Face_Ramp')
+        lscherry_utils_procedural_Build_Face_Ramp = nt.nodes.new('NodeUndefined')
         lscherry_utils_procedural_Build_Face_Ramp.location = (460.62, -52.35)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
@@ -203,17 +203,17 @@ class ShaderNodeCompiled_Strinova__Face_Textures_Resolver(ShaderNode):
         Face_Ramp_Builder__Math_003.inputs[2].default_value = 0.5
 
         Face_Ramp_Builder__Group__Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Face_Ramp_Builder__Group__Group_004.location = (275.03, 266.26)
+        Face_Ramp_Builder__Group__Group_004.location = (275.03, 354.1)
         Face_Ramp_Builder__Group__Group_004.hide = True
         Face_Ramp_Builder__Group__Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Face_Ramp_Builder__Group__Group_003 = nt.nodes.new('ShaderNodeGroup')
-        Face_Ramp_Builder__Group__Group_003.location = (278.46, 34.25)
+        Face_Ramp_Builder__Group__Group_003.location = (278.46, 131.85)
         Face_Ramp_Builder__Group__Group_003.hide = True
         Face_Ramp_Builder__Group__Group_003.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Face_Ramp_Builder__Group__Vector_Math_002 = nt.nodes.new('ShaderNodeVectorMath')
-        Face_Ramp_Builder__Group__Vector_Math_002.location = (275.03, 231.08)
+        Face_Ramp_Builder__Group__Vector_Math_002.location = (275.03, 318.92)
         Face_Ramp_Builder__Group__Vector_Math_002.hide = True
         Face_Ramp_Builder__Group__Vector_Math_002.operation = 'NORMALIZE'
         Face_Ramp_Builder__Group__Vector_Math_002.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -221,7 +221,7 @@ class ShaderNodeCompiled_Strinova__Face_Textures_Resolver(ShaderNode):
         Face_Ramp_Builder__Group__Vector_Math_002.inputs[3].default_value = 1.0
 
         Face_Ramp_Builder__Group__Vector_Math_001 = nt.nodes.new('ShaderNodeVectorMath')
-        Face_Ramp_Builder__Group__Vector_Math_001.location = (278.46, -3.05)
+        Face_Ramp_Builder__Group__Vector_Math_001.location = (278.46, 94.55)
         Face_Ramp_Builder__Group__Vector_Math_001.hide = True
         Face_Ramp_Builder__Group__Vector_Math_001.operation = 'NORMALIZE'
         Face_Ramp_Builder__Group__Vector_Math_001.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -229,26 +229,49 @@ class ShaderNodeCompiled_Strinova__Face_Textures_Resolver(ShaderNode):
         Face_Ramp_Builder__Group__Vector_Math_001.inputs[3].default_value = 1.0
 
         Face_Ramp_Builder__Group__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
-        Face_Ramp_Builder__Group__Attribute_001.location = (275.03, 382.69)
+        Face_Ramp_Builder__Group__Attribute_001.location = (275.03, 385.69)
+        Face_Ramp_Builder__Group__Attribute_001.hide = True
         Face_Ramp_Builder__Group__Attribute_001.attribute_type = 'GEOMETRY'
         Face_Ramp_Builder__Group__Attribute_001.attribute_name = 'fx'
 
         Face_Ramp_Builder__Group__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Face_Ramp_Builder__Group__Attribute.location = (278.46, 153.46)
+        Face_Ramp_Builder__Group__Attribute.location = (278.46, 166.21)
+        Face_Ramp_Builder__Group__Attribute.hide = True
         Face_Ramp_Builder__Group__Attribute.attribute_type = 'GEOMETRY'
         Face_Ramp_Builder__Group__Attribute.attribute_name = 'fy'
 
         Face_Ramp_Builder__Group__Combine_XYZ_002 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Face_Ramp_Builder__Group__Combine_XYZ_002.location = (275.65, -242.83)
+        Face_Ramp_Builder__Group__Combine_XYZ_002.location = (275.65, -285.31)
+        Face_Ramp_Builder__Group__Combine_XYZ_002.hide = True
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[0].default_value = 1.0
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[1].default_value = 0.0
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[2].default_value = 0.0
 
         Face_Ramp_Builder__Group__Combine_XYZ_003 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Face_Ramp_Builder__Group__Combine_XYZ_003.location = (275.65, -108.7)
+        Face_Ramp_Builder__Group__Combine_XYZ_003.location = (275.65, -241.9)
+        Face_Ramp_Builder__Group__Combine_XYZ_003.hide = True
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[0].default_value = -1.0
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[1].default_value = 0.0
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[2].default_value = 0.0
+
+        Face_Ramp_Builder__Group__Group_005 = nt.nodes.new('ShaderNodeGroup')
+        Face_Ramp_Builder__Group__Group_005.location = (278.46, -60.42)
+        Face_Ramp_Builder__Group__Group_005.hide = True
+        Face_Ramp_Builder__Group__Group_005.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
+
+        Face_Ramp_Builder__Group__Vector_Math_003 = nt.nodes.new('ShaderNodeVectorMath')
+        Face_Ramp_Builder__Group__Vector_Math_003.location = (278.46, -97.72)
+        Face_Ramp_Builder__Group__Vector_Math_003.hide = True
+        Face_Ramp_Builder__Group__Vector_Math_003.operation = 'NORMALIZE'
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[1].default_value = (0.0, 0.0, 0.0)
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[2].default_value = (0.0, 0.0, 0.0)
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[3].default_value = 1.0
+
+        Face_Ramp_Builder__Group__Attribute_002 = nt.nodes.new('ShaderNodeAttribute')
+        Face_Ramp_Builder__Group__Attribute_002.location = (278.46, -23.7)
+        Face_Ramp_Builder__Group__Attribute_002.hide = True
+        Face_Ramp_Builder__Group__Attribute_002.attribute_type = 'GEOMETRY'
+        Face_Ramp_Builder__Group__Attribute_002.attribute_name = 'fz'
 
 
         nt.links.new(Texture_Coordinate.outputs['UV'], Mapping.inputs['Vector'])
@@ -275,6 +298,8 @@ class ShaderNodeCompiled_Strinova__Face_Textures_Resolver(ShaderNode):
         nt.links.new(Face_Ramp_Builder__Group__Attribute.outputs['Vector'], Face_Ramp_Builder__Group__Group_003.inputs['Oxyz'])
         nt.links.new(Face_Ramp_Builder__Group__Group_004.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_002.inputs[0])
         nt.links.new(Face_Ramp_Builder__Group__Group_003.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_001.inputs[0])
+        nt.links.new(Face_Ramp_Builder__Group__Attribute_002.outputs['Vector'], Face_Ramp_Builder__Group__Group_005.inputs['Oxyz'])
+        nt.links.new(Face_Ramp_Builder__Group__Group_005.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_003.inputs[0])
         self.valuesUpdate(None)
 
     def valuesUpdate(self, context):

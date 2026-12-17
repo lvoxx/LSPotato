@@ -20,7 +20,6 @@ class ShaderNodeCompiled_Add_Core_Specular(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Factor'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Roughness'].default_value = 0.10000000149011612
         self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
@@ -33,16 +32,13 @@ class ShaderNodeCompiled_Add_Core_Specular(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Factor = nt.interface.new_socket(name='Factor', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Factor.default_value = 1.0
         _sock_inp_Factor.min_value = 0.0
         _sock_inp_Factor.max_value = 1.0
         _sock_inp_Factor.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
         _sock_inp_Roughness = nt.interface.new_socket(name='Roughness', in_out='INPUT', socket_type='NodeSocketFloat')
@@ -58,7 +54,7 @@ class ShaderNodeCompiled_Add_Core_Specular(ShaderNode):
         _sock_inp_Normal.dimensions = 3
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (1069.85, 387.96)
+        Group_Output.location = (1283.32, 411.1)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
@@ -105,14 +101,31 @@ class ShaderNodeCompiled_Add_Core_Specular(ShaderNode):
         Group.location = (289.01, -16.47)
         Group.node_tree = ensure_node_group('.lscherry.utils.normal.Use Default Normal')
 
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (228.92, 332.52)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
 
-        nt.links.new(Mix_005.outputs[2], Group_Output.inputs['Combined'])
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (1065.67, 401.67)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['Roughness'], Group_003.inputs['Roughness'])
         nt.links.new(Group.outputs['Normal'], Group_003.inputs['Normal'])
         nt.links.new(Group_003.outputs['Specular'], Mix_004.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Combined'], Mix_004.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_004.inputs[6])
         nt.links.new(Group_Input_002.outputs['Color'], Mix_004.inputs[7])
         nt.links.new(Group_Input_002.outputs['Factor'], Mix_005.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Combined'], Mix_005.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_005.inputs[6])
         nt.links.new(Mix_004.outputs[2], Mix_005.inputs[7])
         nt.links.new(Group_Input.outputs['Normal'], Group.inputs['Normal'])
+        nt.links.new(Group_Input_002.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_005.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])

@@ -154,10 +154,11 @@ class ShaderNodeCompiled_Strinova__Hair_Textures_Resolver(ShaderNode):
 
         Set_Color_From_LightMap = nt.nodes.new('ShaderNodeGroup')
         Set_Color_From_LightMap.location = (586.73, -257.16)
-        Set_Color_From_LightMap.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From LightMap')
+        Set_Color_From_LightMap.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From Id Map')
         Set_Color_From_LightMap.inputs[1].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Set_Color_From_LightMap.inputs[11].default_value = 0.6200000047683716
 
         Normal_Map = nt.nodes.new('ShaderNodeNormalMap')
         Normal_Map.location = (562.14, -592.79)
@@ -170,10 +171,11 @@ class ShaderNodeCompiled_Strinova__Hair_Textures_Resolver(ShaderNode):
 
         Set_Color_From_LightMap_002 = nt.nodes.new('ShaderNodeGroup')
         Set_Color_From_LightMap_002.location = (586.73, 84.92)
-        Set_Color_From_LightMap_002.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From LightMap')
+        Set_Color_From_LightMap_002.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From Id Map')
         Set_Color_From_LightMap_002.inputs[1].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap_002.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap_002.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Set_Color_From_LightMap_002.inputs[11].default_value = 0.6200000047683716
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
         Group_Output.location = (1670.25, -4.36)
@@ -184,10 +186,11 @@ class ShaderNodeCompiled_Strinova__Hair_Textures_Resolver(ShaderNode):
 
         Set_Color_From_LightMap_003 = nt.nodes.new('ShaderNodeGroup')
         Set_Color_From_LightMap_003.location = (586.73, 414.7)
-        Set_Color_From_LightMap_003.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From LightMap')
+        Set_Color_From_LightMap_003.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From Id Map')
         Set_Color_From_LightMap_003.inputs[1].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap_003.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
         Set_Color_From_LightMap_003.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Set_Color_From_LightMap_003.inputs[11].default_value = 0.6200000047683716
 
         Separate_Bundle = nt.nodes.new('NodeSeparateBundle')
         Separate_Bundle.location = (320.17, 262.75)
@@ -309,13 +312,13 @@ class ShaderNodeCompiled_Strinova__Hair_Textures_Resolver(ShaderNode):
         nt.links.new(Mapping.outputs['Vector'], Image_Texture_002.inputs['Vector'])
         nt.links.new(Mapping.outputs['Vector'], Image_Texture_003.inputs['Vector'])
         nt.links.new(Image_Texture_002.outputs['Color'], Seperate_Lightmap.inputs['Lightmap'])
-        nt.links.new(Image_Texture_002.outputs['Alpha'], Set_Color_From_LightMap.inputs['Lighmap Alpha'])
+        nt.links.new(Image_Texture_002.outputs['Alpha'], Set_Color_From_LightMap.inputs['Id Map'])
         nt.links.new(Separate_Bundle_003.outputs['Range 1'], Set_Color_From_LightMap.inputs['Range 1'])
         nt.links.new(Separate_Bundle_003.outputs['Range 2'], Set_Color_From_LightMap.inputs['Range 2'])
         nt.links.new(Separate_Bundle_003.outputs['Range 3'], Set_Color_From_LightMap.inputs['Range 3'])
         nt.links.new(Separate_Bundle_003.outputs['Range 4'], Set_Color_From_LightMap.inputs['Range 4'])
         nt.links.new(Image_Texture_003.outputs['Color'], Normal_Map.inputs['Color'])
-        nt.links.new(Image_Texture_001.outputs['Alpha'], Set_Color_From_LightMap_002.inputs['Lighmap Alpha'])
+        nt.links.new(Image_Texture_001.outputs['Alpha'], Set_Color_From_LightMap_002.inputs['Id Map'])
         nt.links.new(Separate_Bundle_001.outputs['Map 1'], Set_Color_From_LightMap_002.inputs['Map 1'])
         nt.links.new(Separate_Bundle_001.outputs['Map 2'], Set_Color_From_LightMap_002.inputs['Map 2'])
         nt.links.new(Separate_Bundle_001.outputs['Map 3'], Set_Color_From_LightMap_002.inputs['Map 4'])
@@ -330,7 +333,7 @@ class ShaderNodeCompiled_Strinova__Hair_Textures_Resolver(ShaderNode):
         nt.links.new(Image_Texture_002.outputs['Alpha'], Group_Output.inputs['Enable Custom Ramp'])
         nt.links.new(Set_Color_From_LightMap.outputs['Color Map'], Group_Output.inputs['Custom Ramp'])
         nt.links.new(Math_001.outputs['Value'], Group_Output.inputs['Highlight Mask'])
-        nt.links.new(Image_Texture_001.outputs['Alpha'], Set_Color_From_LightMap_003.inputs['Lighmap Alpha'])
+        nt.links.new(Image_Texture_001.outputs['Alpha'], Set_Color_From_LightMap_003.inputs['Id Map'])
         nt.links.new(Separate_Bundle.outputs['Map 1'], Set_Color_From_LightMap_003.inputs['Map 1'])
         nt.links.new(Separate_Bundle.outputs['Map 2'], Set_Color_From_LightMap_003.inputs['Map 2'])
         nt.links.new(Separate_Bundle.outputs['Map 3'], Set_Color_From_LightMap_003.inputs['Map 4'])

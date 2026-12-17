@@ -29,7 +29,6 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         self.inputs['Rotation'].default_value = 45.0
         self.inputs['Density'].default_value = 6.5
         self.inputs['Seed'].default_value = 0.0
-        self.inputs['Opacity'].default_value = 0.20000000298023224
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -88,14 +87,9 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         _sock_inp_Seed.default_value = 0.0
         _sock_inp_Seed.min_value = 0.0
         _sock_inp_Seed.max_value = 200.0
-        _sock_inp_Opacity = nt.interface.new_socket(name='Opacity', in_out='INPUT', socket_type='NodeSocketFloat', parent=_panel_Steaks)
-        _sock_inp_Opacity.default_value = 0.20000000298023224
-        _sock_inp_Opacity.min_value = 0.0
-        _sock_inp_Opacity.max_value = 1.0
-        _sock_inp_Opacity.subtype = 'FACTOR'
 
         Noise_Texture = nt.nodes.new('ShaderNodeTexNoise')
-        Noise_Texture.location = (1203.35, -74.58)
+        Noise_Texture.location = (1203.35, -70.58)
         Noise_Texture.noise_dimensions = '3D'
         Noise_Texture.noise_type = 'FBM'
         Noise_Texture.normalize = True
@@ -113,34 +107,34 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Bright_Contrast_001.inputs[1].default_value = 0.0
 
         Math_002 = nt.nodes.new('ShaderNodeMath')
-        Math_002.location = (526.97, -181.07)
+        Math_002.location = (526.97, -177.07)
         Math_002.operation = 'ADD'
         Math_002.use_clamp = False
         Math_002.inputs[2].default_value = 0.5
 
         Math_008 = nt.nodes.new('ShaderNodeMath')
-        Math_008.location = (715.23, -50.67)
+        Math_008.location = (715.23, -46.67)
         Math_008.operation = 'MULTIPLY'
         Math_008.use_clamp = False
         Math_008.inputs[2].default_value = 0.5
 
         Combine_XYZ_001 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Combine_XYZ_001.location = (536.39, -293.59)
+        Combine_XYZ_001.location = (536.39, -289.59)
         Combine_XYZ_001.inputs[0].default_value = 0.0
         Combine_XYZ_001.inputs[1].default_value = 0.0
 
         Math_003 = nt.nodes.new('ShaderNodeMath')
-        Math_003.location = (358.39, -293.59)
+        Math_003.location = (358.39, -289.59)
         Math_003.operation = 'MULTIPLY'
         Math_003.use_clamp = False
         Math_003.inputs[1].default_value = 0.017400000244379044
         Math_003.inputs[2].default_value = 0.5
 
         Group_Input_003 = nt.nodes.new('NodeGroupInput')
-        Group_Input_003.location = (29.69, -280.11)
+        Group_Input_003.location = (29.69, -276.11)
 
         ColorRamp = nt.nodes.new('ShaderNodeValToRGB')
-        ColorRamp.location = (1374.14, -81.62)
+        ColorRamp.location = (1374.14, -77.62)
         ColorRamp.width = 219.57
         _cr = ColorRamp.color_ramp
         _cr.color_mode = 'RGB'
@@ -157,7 +151,7 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Group_Input_002.location = (2186.42, 920.51)
 
         Emission = nt.nodes.new('ShaderNodeEmission')
-        Emission.location = (216.6, -205.46)
+        Emission.location = (216.6, -201.46)
         Emission.inputs[2].default_value = 0.0
 
         Mix_003 = nt.nodes.new('ShaderNodeMix')
@@ -181,26 +175,26 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Bright_Contrast.inputs[1].default_value = 0.0
 
         Group_Input_001 = nt.nodes.new('NodeGroupInput')
-        Group_Input_001.location = (30.33, -230.45)
+        Group_Input_001.location = (30.33, -226.45)
 
         Mapping_001 = nt.nodes.new('ShaderNodeMapping')
-        Mapping_001.location = (963.35, -94.58)
+        Mapping_001.location = (963.35, -90.58)
         Mapping_001.vector_type = 'POINT'
         Mapping_001.inputs[1].default_value = (0.0, 0.0, 0.0)
         Mapping_001.inputs[2].default_value = (0.0, 0.0, 0.0)
 
         Combine_XYZ_002 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Combine_XYZ_002.location = (743.82, -386.8)
+        Combine_XYZ_002.location = (743.82, -382.8)
         Combine_XYZ_002.inputs[1].default_value = 0.0
         Combine_XYZ_002.inputs[2].default_value = 0.09999999403953552
 
         Mapping_003 = nt.nodes.new('ShaderNodeMapping')
-        Mapping_003.location = (743.82, -73.19)
+        Mapping_003.location = (743.82, -69.19)
         Mapping_003.vector_type = 'POINT'
         Mapping_003.inputs[3].default_value = (1.0, 1.0, 1.0)
 
         Camera_Data = nt.nodes.new('ShaderNodeCameraData')
-        Camera_Data.location = (536.39, -74.77)
+        Camera_Data.location = (536.39, -70.77)
 
         Mix = nt.nodes.new('ShaderNodeMix')
         Mix.location = (3455.2, 696.89)
@@ -218,33 +212,33 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Clamp = nt.nodes.new('ShaderNodeClamp')
-        Clamp.location = (216.6, -40.05)
+        Clamp.location = (216.6, -36.05)
         Clamp.clamp_type = 'MINMAX'
         Clamp.inputs[1].default_value = 0.0
         Clamp.inputs[2].default_value = 1.0
 
         Mix_Shader_002 = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader_002.location = (512.9, -207.02)
+        Mix_Shader_002.location = (512.9, -203.02)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (696.46, -253.55)
+        Group_Output.location = (696.46, -249.55)
         Group_Output.is_active_output = True
 
         Math = nt.nodes.new('ShaderNodeMath')
-        Math.location = (536.39, -133.64)
+        Math.location = (536.39, -129.64)
         Math.operation = 'MULTIPLY'
         Math.use_clamp = False
         Math.inputs[1].default_value = 0.10000000149011612
         Math.inputs[2].default_value = 0.5
 
         Group_Input_005 = nt.nodes.new('NodeGroupInput')
-        Group_Input_005.location = (513.21, -109.86)
+        Group_Input_005.location = (513.21, -105.86)
 
         Group_Input_006 = nt.nodes.new('NodeGroupInput')
-        Group_Input_006.location = (30.33, -181.98)
+        Group_Input_006.location = (30.33, -177.98)
 
         Transparent_BSDF = nt.nodes.new('ShaderNodeBsdfTransparent')
-        Transparent_BSDF.location = (216.6, -321.14)
+        Transparent_BSDF.location = (216.6, -317.14)
         Transparent_BSDF.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
         Transparent_BSDF.inputs[1].default_value = 0.0
 
@@ -260,7 +254,7 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Invert_Color.inputs[0].default_value = 1.0
 
         Map_Range = nt.nodes.new('ShaderNodeMapRange')
-        Map_Range.location = (290.83, -40.08)
+        Map_Range.location = (290.83, -36.08)
         Map_Range.clamp = True
         Map_Range.interpolation_type = 'LINEAR'
         Map_Range.data_type = 'FLOAT'
@@ -314,15 +308,15 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         Map_Range_002.inputs[11].default_value = (4.0, 4.0, 4.0)
 
         Texture_Coordinate = nt.nodes.new('ShaderNodeTexCoord')
-        Texture_Coordinate.location = (309.38, -376.29)
+        Texture_Coordinate.location = (309.38, -372.29)
         Texture_Coordinate.hide = True
         Texture_Coordinate.from_instancer = False
 
         Separate_XYZ_004 = nt.nodes.new('ShaderNodeSeparateXYZ')
-        Separate_XYZ_004.location = (311.81, -294.73)
+        Separate_XYZ_004.location = (311.81, -290.73)
 
         Map_Range_003 = nt.nodes.new('ShaderNodeMapRange')
-        Map_Range_003.location = (210.0, -40.5)
+        Map_Range_003.location = (210.0, -36.5)
         Map_Range_003.clamp = True
         Map_Range_003.interpolation_type = 'LINEAR'
         Map_Range_003.data_type = 'FLOAT'
@@ -361,7 +355,7 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         nt.links.new(Camera_Data.outputs['View Vector'], Mapping_003.inputs['Vector'])
         nt.links.new(Math.outputs['Value'], Mapping_003.inputs['Location'])
         nt.links.new(Combine_XYZ_001.outputs['Vector'], Mapping_003.inputs['Rotation'])
-        nt.links.new(Group_Input_002.outputs[6], Mix.inputs[0])
+        nt.links.new(Group_Input_002.outputs['Opacity'], Mix.inputs[0])
         nt.links.new(Mix_003.outputs[2], Mix.inputs[6])
         nt.links.new(Bright_Contrast_001.outputs['Color'], Mix.inputs[7])
         nt.links.new(Mix.outputs[2], Clamp.inputs['Value'])
@@ -370,7 +364,7 @@ class ShaderNodeCompiled_GloTAni__Stylized_Glass(ShaderNode):
         nt.links.new(Transparent_BSDF.outputs['BSDF'], Mix_Shader_002.inputs[2])
         nt.links.new(Mix_Shader_002.outputs['Shader'], Group_Output.inputs['Shader'])
         nt.links.new(Map_Range.outputs['Result'], Math.inputs[0])
-        nt.links.new(Group_Input_002.outputs[6], Math_001.inputs[1])
+        nt.links.new(Group_Input_002.outputs['Opacity'], Math_001.inputs[1])
         nt.links.new(Math_008.outputs['Value'], Invert_Color.inputs['Color'])
         nt.links.new(Group_Input_003.outputs['Seed'], Map_Range.inputs['Value'])
         nt.links.new(Group_Input_004.outputs['Refrection'], Map_Range_001.inputs['Value'])

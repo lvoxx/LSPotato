@@ -22,7 +22,6 @@ class ShaderNodeCompiled_Plugin__Scratch_Pattern(ShaderNode):
         self.inputs['Scale'].default_value = 1.0
         self.inputs['Seed'].default_value = 42
         self.inputs['Enable Light Blend'].default_value = False
-        self.inputs['Toon Style'].default_value = (0.0, 0.0, 0.0)
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -46,13 +45,7 @@ class ShaderNodeCompiled_Plugin__Scratch_Pattern(ShaderNode):
         _sock_inp_Seed.max_value = 2147483647
         _sock_inp_Enable_Light_Blend = nt.interface.new_socket(name='Enable Light Blend', in_out='INPUT', socket_type='NodeSocketBool')
         _sock_inp_Enable_Light_Blend.default_value = False
-        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketVector')
-        _sock_inp_Toon_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Toon_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Toon_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Toon_Style.subtype = 'XYZ'
-        _sock_inp_Toon_Style.hide_value = True
-        _sock_inp_Toon_Style.dimensions = 3
+        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketBundle')
 
         Noise_Texture = nt.nodes.new('ShaderNodeTexNoise')
         Noise_Texture.location = (30.08, -36.02)
@@ -186,8 +179,8 @@ class ShaderNodeCompiled_Plugin__Scratch_Pattern(ShaderNode):
         Toon_Style = nt.nodes.new('ShaderNodeGroup')
         Toon_Style.location = (222.78, -35.98)
         Toon_Style.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
-        Toon_Style.inputs[0].default_value = False
-        Toon_Style.inputs[2].default_value = 0.0
+        Toon_Style.inputs[1].default_value = 1
+        Toon_Style.inputs[2].default_value = False
         Toon_Style.inputs[4].default_value = 0.36666667461395264
         Toon_Style.inputs[5].default_value = 0.1666666567325592
         Toon_Style.inputs[6].default_value = 0.3166666626930237
@@ -289,8 +282,8 @@ class ShaderNodeCompiled_Plugin__Scratch_Pattern(ShaderNode):
         nt.links.new(Group_Input.outputs['Seed'], Simple_Randomize.inputs['Seed'])
         nt.links.new(Toon_Style.outputs['Shading'], Math_001.inputs[0])
         nt.links.new(Map_Range.outputs['Result'], Math_001.inputs[1])
-        nt.links.new(Math_003.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_002.outputs['Toon Style'], Toon_Style.inputs['Toon Style'])
+        nt.links.new(Math_003.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_003.outputs['Enable Light Blend'], Mix.inputs[0])
         nt.links.new(Map_Range.outputs['Result'], Mix.inputs[2])
         nt.links.new(Math_002.outputs['Value'], Mix.inputs[3])

@@ -214,31 +214,27 @@ class ShaderNodeCompiled_GF2__Standard_Build_in(ShaderNode):
         Math_001.inputs[2].default_value = 0.5
 
         Group__Texture_Coordinate = nt.nodes.new('ShaderNodeTexCoord')
-        Group__Texture_Coordinate.location = (-59.06, -107.3)
+        Group__Texture_Coordinate.location = (-285.99, -107.3)
         Group__Texture_Coordinate.hide = True
         Group__Texture_Coordinate.from_instancer = False
 
         Group__Vector_Transform = nt.nodes.new('ShaderNodeVectorTransform')
-        Group__Vector_Transform.location = (-58.85, -139.39)
+        Group__Vector_Transform.location = (-285.77, -139.39)
         Group__Vector_Transform.hide = True
         Group__Vector_Transform.vector_type = 'NORMAL'
         Group__Vector_Transform.convert_from = 'OBJECT'
         Group__Vector_Transform.convert_to = 'CAMERA'
 
         Group__Magic_Texture = nt.nodes.new('ShaderNodeTexMagic')
-        Group__Magic_Texture.location = (128.22, -97.24)
+        Group__Magic_Texture.location = (-98.7, -97.24)
         Group__Magic_Texture.turbulence_depth = 2
         Group__Magic_Texture.inputs[1].default_value = 4.010000228881836
         Group__Magic_Texture.inputs[2].default_value = 1.0
 
         Group__Brightness_Contrast = nt.nodes.new('ShaderNodeBrightContrast')
-        Group__Brightness_Contrast.location = (315.77, -107.52)
+        Group__Brightness_Contrast.location = (88.85, -107.52)
         Group__Brightness_Contrast.inputs[1].default_value = 0.0
         Group__Brightness_Contrast.inputs[2].default_value = 2.0
-
-        Group__RGB = nt.nodes.new('ShaderNodeRGB')
-        Group__RGB.location = (311.6, 87.26)
-        Group__RGB.outputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
 
         Group__Mix = nt.nodes.new('ShaderNodeMix')
         Group__Mix.location = (505.54, 27.77)
@@ -255,6 +251,7 @@ class ShaderNodeCompiled_GF2__Standard_Build_in(ShaderNode):
         Group__Mix.inputs[5].default_value = (0.0, 0.0, 0.0)
         Group__Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
         Group__Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Group__Mix.inputs[6].default_value = (1.0, 1.0, 1.0, 1.0)
 
         Group__Glossy_BSDF = nt.nodes.new('ShaderNodeBsdfAnisotropic')
         Group__Glossy_BSDF.location = (785.16, 134.77)
@@ -354,6 +351,23 @@ class ShaderNodeCompiled_GF2__Standard_Build_in(ShaderNode):
         Group__Math_001.inputs[2].default_value = 0.5
         Group__Math_001.inputs[1].default_value = 0.10000000149011612
 
+        Group__Mix_004 = nt.nodes.new('ShaderNodeMix')
+        Group__Mix_004.location = (279.9, 27.77)
+        Group__Mix_004.data_type = 'RGBA'
+        Group__Mix_004.factor_mode = 'UNIFORM'
+        Group__Mix_004.blend_type = 'MULTIPLY'
+        Group__Mix_004.clamp_factor = True
+        Group__Mix_004.clamp_result = False
+        Group__Mix_004.inputs[0].default_value = 1.0
+        Group__Mix_004.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Group__Mix_004.inputs[2].default_value = 0.0
+        Group__Mix_004.inputs[3].default_value = 0.0
+        Group__Mix_004.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_004.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_004.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_004.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Group__Mix_004.inputs[7].default_value = (1.0, 1.0, 1.0, 1.0)
+
 
         nt.links.new(Mix_001.outputs[2], Group_Output.inputs['Diffuse Texture'])
         nt.links.new(Group_Input.outputs['Alpha'], Group_Output.inputs['Alpha'])
@@ -381,8 +395,7 @@ class ShaderNodeCompiled_GF2__Standard_Build_in(ShaderNode):
         nt.links.new(Group__Texture_Coordinate.outputs['Normal'], Group__Vector_Transform.inputs['Vector'])
         nt.links.new(Group__Vector_Transform.outputs['Vector'], Group__Magic_Texture.inputs['Vector'])
         nt.links.new(Group__Magic_Texture.outputs['Factor'], Group__Brightness_Contrast.inputs['Color'])
-        nt.links.new(Group__RGB.outputs['Color'], Group__Mix.inputs[6])
-        nt.links.new(Group__Brightness_Contrast.outputs['Color'], Group__Mix.inputs[7])
+        nt.links.new(Group__Mix_004.outputs[2], Group__Mix.inputs[7])
         nt.links.new(Group__Mix.outputs[2], Group__Glossy_BSDF.inputs['Color'])
         nt.links.new(Math.outputs['Value'], Group__Glossy_BSDF.inputs['Roughness'])
         nt.links.new(Group_002.outputs['Normal'], Group__Glossy_BSDF.inputs['Normal'])
@@ -400,3 +413,4 @@ class ShaderNodeCompiled_GF2__Standard_Build_in(ShaderNode):
         nt.links.new(Group__Glossy_BSDF.outputs['BSDF'], Group__Mix_Shader.inputs[1])
         nt.links.new(Group__Mix_002.outputs[2], Group__Mix_Shader.inputs[2])
         nt.links.new(Group__Mix_001.outputs[2], Group__Math_001.inputs[0])
+        nt.links.new(Group__Brightness_Contrast.outputs['Color'], Group__Mix_004.inputs[6])

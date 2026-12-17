@@ -7,12 +7,16 @@ from .build_face_normal import *
 from .build_face_ramp import *
 from .build_nose_ramp import *
 from .build_ramp_from_map import *
+from .edge_detection import *
 from .face_normal_builder import *
 from .face_ramp_builder import *
 from .faceramp_vector_provider import *
 from .metal_ramp import *
 from .mix_transparent_vfx import *
 from .nose_ramp_builder import *
+from .offset_raycast import *
+from .ray_origin import *
+from .ray_tangent import *
 from .rim_metal_ramp import *
 from .simple_pantyhose_type_1 import *
 from .simple_pantyhose_type_2 import *

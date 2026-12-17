@@ -25,7 +25,6 @@ class ShaderNodeCompiled_Plugin__Line_Hatching_Pattern(ShaderNode):
         self.inputs['Scale'].default_value = 10.0
         self.inputs['Flip Side'].default_value = False
         self.inputs['Enable Light Blend'].default_value = False
-        self.inputs['Toon Style'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Voronoi Enable'].default_value = True
         self.inputs['Voronoi Scale'].default_value = 6.099999904632568
         self.inputs['Voronoi Detail'].default_value = 0.0
@@ -64,13 +63,7 @@ class ShaderNodeCompiled_Plugin__Line_Hatching_Pattern(ShaderNode):
         _sock_inp_Flip_Side.default_value = False
         _sock_inp_Enable_Light_Blend = nt.interface.new_socket(name='Enable Light Blend', in_out='INPUT', socket_type='NodeSocketBool')
         _sock_inp_Enable_Light_Blend.default_value = False
-        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketVector')
-        _sock_inp_Toon_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Toon_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Toon_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Toon_Style.subtype = 'XYZ'
-        _sock_inp_Toon_Style.hide_value = True
-        _sock_inp_Toon_Style.dimensions = 3
+        _sock_inp_Toon_Style = nt.interface.new_socket(name='Toon Style', in_out='INPUT', socket_type='NodeSocketBundle')
         _panel_Voronoi = nt.interface.new_panel(name='Voronoi', default_closed=True)
         _panel_Voronoi.description = 'Voronoi Various to the pattern'
         _sock_inp_Voronoi_Enable = nt.interface.new_socket(name='Voronoi Enable', in_out='INPUT', socket_type='NodeSocketBool', parent=_panel_Voronoi)
@@ -285,8 +278,8 @@ class ShaderNodeCompiled_Plugin__Line_Hatching_Pattern(ShaderNode):
         Toon_Style.location = (235.66, -89.42)
         Toon_Style.hide = True
         Toon_Style.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
-        Toon_Style.inputs[0].default_value = False
-        Toon_Style.inputs[2].default_value = 0.0
+        Toon_Style.inputs[1].default_value = 1
+        Toon_Style.inputs[2].default_value = False
         Toon_Style.inputs[4].default_value = 0.800000011920929
         Toon_Style.inputs[5].default_value = 0.5
         Toon_Style.inputs[6].default_value = 0.5166666507720947
@@ -388,8 +381,8 @@ class ShaderNodeCompiled_Plugin__Line_Hatching_Pattern(ShaderNode):
         nt.links.new(Group_Input_003.outputs['Voronoi Enable'], Math_009.inputs[1])
         nt.links.new(Math_008.outputs['Value'], Math_010.inputs[0])
         nt.links.new(Toon_Style.outputs['Shading'], Math_010.inputs[1])
-        nt.links.new(Math_011.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_004.outputs['Toon Style'], Toon_Style.inputs['Toon Style'])
+        nt.links.new(Math_011.outputs['Value'], Toon_Style.inputs['Shading'])
         nt.links.new(Group_Input_004.outputs['Enable Light Blend'], Mix_001.inputs[0])
         nt.links.new(Math_008.outputs['Value'], Mix_001.inputs[2])
         nt.links.new(Math_010.outputs['Value'], Mix_001.inputs[3])

@@ -54,12 +54,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
 
         _sock_out_Shader = nt.interface.new_socket(name='Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
         _sock_out_Shader.hide_value = True
-        _sock_out_To_AgrX = nt.interface.new_socket(name='To AgrX', in_out='OUTPUT', socket_type='NodeSocketShader')
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
-        _sock_out_Combined.hide_value = True
-        _sock_out_Diffuse_Mask = nt.interface.new_socket(name='Diffuse Mask', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Diffuse_Mask.default_value = (0.0, 0.0, 0.0, 1.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Shadow_Color = nt.interface.new_socket(name='Shadow Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Shadow_Color.default_value = (0.8468736410140991, 0.6938719749450684, 0.6104958653450012, 1.0)
         _sock_inp_SSS_Color = nt.interface.new_socket(name='SSS Color', in_out='INPUT', socket_type='NodeSocketColor')
@@ -98,7 +93,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Image_Texture.extension = 'REPEAT'
 
         Image_Texture_001 = nt.nodes.new('ShaderNodeTexImage')
-        Image_Texture_001.location = (92.35, -148.34)
+        Image_Texture_001.location = (93.86, -187.63)
         Image_Texture_001.width = 240.0
         Image_Texture_001.label = 'SDF Texture'
         Image_Texture_001.projection = 'FLAT'
@@ -106,15 +101,16 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Image_Texture_001.projection_blend = 0.0
         Image_Texture_001.extension = 'REPEAT'
 
-        lscherry_utils_procedural_Build_Face_Ramp = nt.nodes.new('ShaderNodeCompiled_Build_Face_Ramp')
-        lscherry_utils_procedural_Build_Face_Ramp.location = (432.54, -65.13)
-
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (984.27, 171.07)
+        Group_Output.location = (937.29, 228.54)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (441.75, 154.02)
+        Group_Input.location = (441.75, 101.13)
+
+        Build_Face_Ramp = nt.nodes.new('ShaderNodeGroup')
+        Build_Face_Ramp.location = (435.09, -102.55)
+        Build_Face_Ramp.node_tree = ensure_node_group('.lscherry.utils.procedural.Build Face Ramp')
 
         Face_Ramp_Builder__Vector_Math = nt.nodes.new('ShaderNodeVectorMath')
         Face_Ramp_Builder__Vector_Math.location = (-436.76, 303.86)
@@ -224,21 +220,25 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Face_Ramp_Builder__Math_003.inputs[2].default_value = 0.5
 
         Make_Toon__Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Make_Toon__Group_004.location = (114.48, 173.71)
+        Make_Toon__Group_004.location = (274.31, 121.9)
         Make_Toon__Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.Combined To Shader')
 
+        Make_Toon__Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Join_Combined.location = (99.52, 30.8)
+        Make_Toon__Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+
         Face_Ramp_Builder__Group__Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Face_Ramp_Builder__Group__Group_004.location = (275.03, 266.26)
+        Face_Ramp_Builder__Group__Group_004.location = (275.03, 354.1)
         Face_Ramp_Builder__Group__Group_004.hide = True
         Face_Ramp_Builder__Group__Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Face_Ramp_Builder__Group__Group_003 = nt.nodes.new('ShaderNodeGroup')
-        Face_Ramp_Builder__Group__Group_003.location = (278.46, 34.25)
+        Face_Ramp_Builder__Group__Group_003.location = (278.46, 131.85)
         Face_Ramp_Builder__Group__Group_003.hide = True
         Face_Ramp_Builder__Group__Group_003.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Face_Ramp_Builder__Group__Vector_Math_002 = nt.nodes.new('ShaderNodeVectorMath')
-        Face_Ramp_Builder__Group__Vector_Math_002.location = (275.03, 231.08)
+        Face_Ramp_Builder__Group__Vector_Math_002.location = (275.03, 318.92)
         Face_Ramp_Builder__Group__Vector_Math_002.hide = True
         Face_Ramp_Builder__Group__Vector_Math_002.operation = 'NORMALIZE'
         Face_Ramp_Builder__Group__Vector_Math_002.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -246,7 +246,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Face_Ramp_Builder__Group__Vector_Math_002.inputs[3].default_value = 1.0
 
         Face_Ramp_Builder__Group__Vector_Math_001 = nt.nodes.new('ShaderNodeVectorMath')
-        Face_Ramp_Builder__Group__Vector_Math_001.location = (278.46, -3.05)
+        Face_Ramp_Builder__Group__Vector_Math_001.location = (278.46, 94.55)
         Face_Ramp_Builder__Group__Vector_Math_001.hide = True
         Face_Ramp_Builder__Group__Vector_Math_001.operation = 'NORMALIZE'
         Face_Ramp_Builder__Group__Vector_Math_001.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -254,26 +254,49 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Face_Ramp_Builder__Group__Vector_Math_001.inputs[3].default_value = 1.0
 
         Face_Ramp_Builder__Group__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
-        Face_Ramp_Builder__Group__Attribute_001.location = (275.03, 382.69)
+        Face_Ramp_Builder__Group__Attribute_001.location = (275.03, 385.69)
+        Face_Ramp_Builder__Group__Attribute_001.hide = True
         Face_Ramp_Builder__Group__Attribute_001.attribute_type = 'GEOMETRY'
         Face_Ramp_Builder__Group__Attribute_001.attribute_name = 'fx'
 
         Face_Ramp_Builder__Group__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Face_Ramp_Builder__Group__Attribute.location = (278.46, 153.46)
+        Face_Ramp_Builder__Group__Attribute.location = (278.46, 166.21)
+        Face_Ramp_Builder__Group__Attribute.hide = True
         Face_Ramp_Builder__Group__Attribute.attribute_type = 'GEOMETRY'
         Face_Ramp_Builder__Group__Attribute.attribute_name = 'fy'
 
         Face_Ramp_Builder__Group__Combine_XYZ_002 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Face_Ramp_Builder__Group__Combine_XYZ_002.location = (275.65, -242.83)
+        Face_Ramp_Builder__Group__Combine_XYZ_002.location = (275.65, -285.31)
+        Face_Ramp_Builder__Group__Combine_XYZ_002.hide = True
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[0].default_value = 1.0
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[1].default_value = 0.0
         Face_Ramp_Builder__Group__Combine_XYZ_002.inputs[2].default_value = 0.0
 
         Face_Ramp_Builder__Group__Combine_XYZ_003 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Face_Ramp_Builder__Group__Combine_XYZ_003.location = (275.65, -108.7)
+        Face_Ramp_Builder__Group__Combine_XYZ_003.location = (275.65, -241.9)
+        Face_Ramp_Builder__Group__Combine_XYZ_003.hide = True
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[0].default_value = -1.0
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[1].default_value = 0.0
         Face_Ramp_Builder__Group__Combine_XYZ_003.inputs[2].default_value = 0.0
+
+        Face_Ramp_Builder__Group__Group_005 = nt.nodes.new('ShaderNodeGroup')
+        Face_Ramp_Builder__Group__Group_005.location = (278.46, -60.42)
+        Face_Ramp_Builder__Group__Group_005.hide = True
+        Face_Ramp_Builder__Group__Group_005.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
+
+        Face_Ramp_Builder__Group__Vector_Math_003 = nt.nodes.new('ShaderNodeVectorMath')
+        Face_Ramp_Builder__Group__Vector_Math_003.location = (278.46, -97.72)
+        Face_Ramp_Builder__Group__Vector_Math_003.hide = True
+        Face_Ramp_Builder__Group__Vector_Math_003.operation = 'NORMALIZE'
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[1].default_value = (0.0, 0.0, 0.0)
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[2].default_value = (0.0, 0.0, 0.0)
+        Face_Ramp_Builder__Group__Vector_Math_003.inputs[3].default_value = 1.0
+
+        Face_Ramp_Builder__Group__Attribute_002 = nt.nodes.new('ShaderNodeAttribute')
+        Face_Ramp_Builder__Group__Attribute_002.location = (278.46, -23.7)
+        Face_Ramp_Builder__Group__Attribute_002.hide = True
+        Face_Ramp_Builder__Group__Attribute_002.attribute_type = 'GEOMETRY'
+        Face_Ramp_Builder__Group__Attribute_002.attribute_name = 'fz'
 
         Make_Toon__Group__Group_004 = nt.nodes.new('ShaderNodeGroup')
         Make_Toon__Group__Group_004.location = (252.78, -692.63)
@@ -291,13 +314,14 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Group_001 = nt.nodes.new('ShaderNodeGroup')
         Make_Toon__Group__Group_001.location = (253.93, -218.27)
         Make_Toon__Group__Group_001.node_tree = ensure_node_group('.lscherry.core.Toon Core')
-        Make_Toon__Group__Group_001.inputs[0].default_value = 1.0
-        Make_Toon__Group__Group_001.inputs[1].default_value = 0.0
+        Make_Toon__Group__Group_001.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+        Make_Toon__Group__Group_001.inputs[1].default_value = 1.0
+        Make_Toon__Group__Group_001.inputs[2].default_value = 0.0
 
         Make_Toon__Group__Group_027 = nt.nodes.new('ShaderNodeGroup')
         Make_Toon__Group__Group_027.location = (151.12, -84.71)
         Make_Toon__Group__Group_027.node_tree = ensure_node_group('.lscherry.utils.bnodes.Limit Color Value')
-        Make_Toon__Group__Group_027.inputs[2].default_value = 0.44999998807907104
+        Make_Toon__Group__Group_027.inputs[2].default_value = 1.0
         Make_Toon__Group__Group_027.inputs[0].default_value = (0.0, 0.04392065852880478, 0.42326757311820984, 1.0)
 
         Make_Toon__Group__Mix_008 = nt.nodes.new('ShaderNodeMix')
@@ -464,7 +488,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Math.inputs[2].default_value = 0.5
 
         Make_Toon__Group__Math_001 = nt.nodes.new('ShaderNodeMath')
-        Make_Toon__Group__Math_001.location = (5208.92, -1.98)
+        Make_Toon__Group__Math_001.location = (5208.92, -7.29)
         Make_Toon__Group__Math_001.label = 'Invert'
         Make_Toon__Group__Math_001.hide = True
         Make_Toon__Group__Math_001.operation = 'SUBTRACT'
@@ -525,7 +549,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_011.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Make_Toon__Group__Mix_017 = nt.nodes.new('ShaderNodeMix')
-        Make_Toon__Group__Mix_017.location = (6924.16, 15.01)
+        Make_Toon__Group__Mix_017.location = (1468.33, -394.04)
         Make_Toon__Group__Mix_017.hide = True
         Make_Toon__Group__Mix_017.data_type = 'RGBA'
         Make_Toon__Group__Mix_017.factor_mode = 'UNIFORM'
@@ -544,13 +568,13 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_017.inputs[7].default_value = 1.0
 
         Make_Toon__Group__Mix_016 = nt.nodes.new('ShaderNodeMix')
-        Make_Toon__Group__Mix_016.location = (30.49, -35.62)
+        Make_Toon__Group__Mix_016.location = (29.97, -35.62)
         Make_Toon__Group__Mix_016.label = 'Combine Emission'
         Make_Toon__Group__Mix_016.data_type = 'RGBA'
         Make_Toon__Group__Mix_016.factor_mode = 'UNIFORM'
         Make_Toon__Group__Mix_016.blend_type = 'ADD'
         Make_Toon__Group__Mix_016.clamp_factor = True
-        Make_Toon__Group__Mix_016.clamp_result = False
+        Make_Toon__Group__Mix_016.clamp_result = True
         Make_Toon__Group__Mix_016.inputs[0].default_value = 1.0
         Make_Toon__Group__Mix_016.inputs[1].default_value = (0.5, 0.5, 0.5)
         Make_Toon__Group__Mix_016.inputs[2].default_value = 0.0
@@ -567,7 +591,6 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_010.blend_type = 'ADD'
         Make_Toon__Group__Mix_010.clamp_factor = True
         Make_Toon__Group__Mix_010.clamp_result = False
-        Make_Toon__Group__Mix_010.inputs[0].default_value = 1.0
         Make_Toon__Group__Mix_010.inputs[1].default_value = (0.5, 0.5, 0.5)
         Make_Toon__Group__Mix_010.inputs[2].default_value = 0.0
         Make_Toon__Group__Mix_010.inputs[3].default_value = 0.0
@@ -575,54 +598,15 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_010.inputs[5].default_value = (0.0, 0.0, 0.0)
         Make_Toon__Group__Mix_010.inputs[8].default_value = (0.0, 0.0, 0.0)
         Make_Toon__Group__Mix_010.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_010.inputs[0].default_value = 1.0
 
         Make_Toon__Group__Group_009 = nt.nodes.new('ShaderNodeGroup')
         Make_Toon__Group__Group_009.location = (29.5, -35.91)
         Make_Toon__Group__Group_009.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Back Style')
-        Make_Toon__Group__Group_009.inputs[4].default_value = 0.8999999761581421
-        Make_Toon__Group__Group_009.inputs[5].default_value = 1.0
-        Make_Toon__Group__Group_009.inputs[6].default_value = 0.75
-        Make_Toon__Group__Group_009.inputs[7].default_value = 0.800000011920929
+        Make_Toon__Group__Group_009.inputs[3].default_value = 0.8999999761581421
+        Make_Toon__Group__Group_009.inputs[4].default_value = 1.0
+        Make_Toon__Group__Group_009.inputs[5].default_value = 0.75
         Make_Toon__Group__Group_009.inputs[0].default_value = False
-        Make_Toon__Group__Group_009.inputs[3].default_value = (0.0, 0.0, 0.0)
-
-        Make_Toon__Group__Mix_021 = nt.nodes.new('ShaderNodeMix')
-        Make_Toon__Group__Mix_021.location = (649.76, 144.87)
-        Make_Toon__Group__Mix_021.label = 'Pattern'
-        Make_Toon__Group__Mix_021.hide = True
-        Make_Toon__Group__Mix_021.data_type = 'RGBA'
-        Make_Toon__Group__Mix_021.factor_mode = 'UNIFORM'
-        Make_Toon__Group__Mix_021.blend_type = 'MULTIPLY'
-        Make_Toon__Group__Mix_021.clamp_factor = True
-        Make_Toon__Group__Mix_021.clamp_result = False
-        Make_Toon__Group__Mix_021.inputs[0].default_value = 1.0
-        Make_Toon__Group__Mix_021.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Make_Toon__Group__Mix_021.inputs[2].default_value = 0.0
-        Make_Toon__Group__Mix_021.inputs[3].default_value = 0.0
-        Make_Toon__Group__Mix_021.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_021.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_021.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_021.inputs[9].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_021.inputs[7].default_value = (1.0, 1.0, 1.0, 1.0)
-
-        Make_Toon__Group__Mix_023 = nt.nodes.new('ShaderNodeMix')
-        Make_Toon__Group__Mix_023.location = (649.76, -136.39)
-        Make_Toon__Group__Mix_023.label = 'Pattern'
-        Make_Toon__Group__Mix_023.hide = True
-        Make_Toon__Group__Mix_023.data_type = 'RGBA'
-        Make_Toon__Group__Mix_023.factor_mode = 'UNIFORM'
-        Make_Toon__Group__Mix_023.blend_type = 'MULTIPLY'
-        Make_Toon__Group__Mix_023.clamp_factor = True
-        Make_Toon__Group__Mix_023.clamp_result = False
-        Make_Toon__Group__Mix_023.inputs[0].default_value = 1.0
-        Make_Toon__Group__Mix_023.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Make_Toon__Group__Mix_023.inputs[2].default_value = 0.0
-        Make_Toon__Group__Mix_023.inputs[3].default_value = 0.0
-        Make_Toon__Group__Mix_023.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_023.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_023.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_023.inputs[9].default_value = (0.0, 0.0, 0.0)
-        Make_Toon__Group__Mix_023.inputs[7].default_value = (1.0, 1.0, 1.0, 1.0)
 
         Make_Toon__Group__Mix_020 = nt.nodes.new('ShaderNodeMix')
         Make_Toon__Group__Mix_020.location = (374.91, -272.82)
@@ -655,7 +639,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Group_003.inputs[0].default_value = 1.0
 
         Make_Toon__Group__Group_019 = nt.nodes.new('ShaderNodeGroup')
-        Make_Toon__Group__Group_019.location = (531.92, -814.68)
+        Make_Toon__Group__Group_019.location = (711.6, -793.65)
         Make_Toon__Group__Group_019.hide = True
         Make_Toon__Group__Group_019.node_tree = ensure_node_group('.lscherry.utils.bnodes.Value Enhance')
 
@@ -675,25 +659,22 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_018.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Make_Toon__Group__Group_013 = nt.nodes.new('ShaderNodeGroup')
-        Make_Toon__Group__Group_013.location = (243.53, -65.35)
+        Make_Toon__Group__Group_013.location = (159.74, -93.43)
         Make_Toon__Group__Group_013.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
         Make_Toon__Group__Group_013.inputs[4].default_value = 0.8999999761581421
         Make_Toon__Group__Group_013.inputs[5].default_value = 0.10000000149011612
         Make_Toon__Group__Group_013.inputs[6].default_value = 0.0
         Make_Toon__Group__Group_013.inputs[7].default_value = 0.0
-        Make_Toon__Group__Group_013.inputs[0].default_value = False
-        Make_Toon__Group__Group_013.inputs[3].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Group_013.inputs[1].default_value = 1
 
         Make_Toon__Group__Group_017 = nt.nodes.new('ShaderNodeGroup')
         Make_Toon__Group__Group_017.location = (30.2, -36.01)
         Make_Toon__Group__Group_017.node_tree = ensure_node_group('.lscherry.utils.ramp_style.SSS Style')
-        Make_Toon__Group__Group_017.inputs[4].default_value = 0.15000000596046448
-        Make_Toon__Group__Group_017.inputs[5].default_value = 5.0
-        Make_Toon__Group__Group_017.inputs[0].default_value = False
-        Make_Toon__Group__Group_017.inputs[3].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Group_017.inputs[4].default_value = 0.05000000074505806
+        Make_Toon__Group__Group_017.inputs[5].default_value = 13.5
 
         Make_Toon__Group__Mix_007 = nt.nodes.new('ShaderNodeMix')
-        Make_Toon__Group__Mix_007.location = (567.67, -411.49)
+        Make_Toon__Group__Mix_007.location = (29.84, -124.15)
         Make_Toon__Group__Mix_007.label = 'Mix Custom And Dot'
         Make_Toon__Group__Mix_007.hide = True
         Make_Toon__Group__Mix_007.data_type = 'RGBA'
@@ -709,7 +690,6 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Mix_007.inputs[8].default_value = (0.0, 0.0, 0.0)
         Make_Toon__Group__Mix_007.inputs[9].default_value = (0.0, 0.0, 0.0)
         Make_Toon__Group__Mix_007.inputs[0].default_value = True
-        Make_Toon__Group__Mix_007.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
 
         Make_Toon__Group__Vector_Math = nt.nodes.new('ShaderNodeVectorMath')
         Make_Toon__Group__Vector_Math.location = (252.78, -648.04)
@@ -823,11 +803,11 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Math_002 = nt.nodes.new('ShaderNodeMath')
         Make_Toon__Group__Math_002.location = (198.16, -68.18)
         Make_Toon__Group__Math_002.width = 151.08
-        Make_Toon__Group__Math_002.label = 'x1.2 (Up value 4toon)'
+        Make_Toon__Group__Math_002.label = 'x1 (Up value 4toon)'
         Make_Toon__Group__Math_002.hide = True
         Make_Toon__Group__Math_002.operation = 'MULTIPLY'
         Make_Toon__Group__Math_002.use_clamp = False
-        Make_Toon__Group__Math_002.inputs[1].default_value = 1.2000000476837158
+        Make_Toon__Group__Math_002.inputs[1].default_value = 1.0
         Make_Toon__Group__Math_002.inputs[2].default_value = 0.5
 
         Make_Toon__Group__Map_Range_001 = nt.nodes.new('ShaderNodeMapRange')
@@ -987,11 +967,115 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Vector_Math_001.inputs[3].default_value = 1.0
 
         Make_Toon__Group__Add_MatCap = nt.nodes.new('ShaderNodeGroup')
-        Make_Toon__Group__Add_MatCap.location = (29.51, -35.51)
+        Make_Toon__Group__Add_MatCap.location = (29.99, -71.51)
         Make_Toon__Group__Add_MatCap.node_tree = ensure_node_group('.lscherry.post_production.Add MatCap')
         Make_Toon__Group__Add_MatCap.inputs[0].default_value = 0.0
         Make_Toon__Group__Add_MatCap.inputs[2].default_value = (1.0, 1.0, 1.0, 1.0)
         Make_Toon__Group__Add_MatCap.inputs[3].default_value = 1.0
+
+        Make_Toon__Group__Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Join_Combined.location = (31.6, -40.02)
+        Make_Toon__Group__Join_Combined.hide = True
+        Make_Toon__Group__Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Make_Toon__Group__Join_Combined.inputs[1].default_value = 1.0
+        Make_Toon__Group__Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Make_Toon__Group__Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Separate_Combined.location = (7971.38, 305.59)
+        Make_Toon__Group__Separate_Combined.hide = True
+        Make_Toon__Group__Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Make_Toon__Group__Join_Combined_001 = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Join_Combined_001.location = (33.28, -39.57)
+        Make_Toon__Group__Join_Combined_001.hide = True
+        Make_Toon__Group__Join_Combined_001.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Make_Toon__Group__Join_Combined_001.inputs[1].default_value = 1.0
+        Make_Toon__Group__Join_Combined_001.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined_001.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined_001.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined_001.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined_001.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Join_Combined_001.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Make_Toon__Group__Separate_Combined_001 = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Separate_Combined_001.location = (30.42, -271.08)
+        Make_Toon__Group__Separate_Combined_001.hide = True
+        Make_Toon__Group__Separate_Combined_001.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Make_Toon__Group__Group = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Group.location = (708.63, -827.85)
+        Make_Toon__Group__Group.hide = True
+        Make_Toon__Group__Group.node_tree = ensure_node_group('.lscherry.utils.separator.Make Pattern')
+        Make_Toon__Group__Group.inputs[1].default_value = (1.0, 1.0, 1.0, 1.0)
+
+        Make_Toon__Group__Group_005 = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Group_005.location = (737.87, -1103.3)
+        Make_Toon__Group__Group_005.hide = True
+        Make_Toon__Group__Group_005.node_tree = ensure_node_group('.lscherry.utils.separator.Make Pattern')
+        Make_Toon__Group__Group_005.inputs[1].default_value = (1.0, 1.0, 1.0, 1.0)
+
+        Make_Toon__Group__Edge_Detection_001 = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Edge_Detection_001.location = (31.38, -36.07)
+        Make_Toon__Group__Edge_Detection_001.node_tree = ensure_node_group('.lscherry.utils.procedural.Edge Detection')
+        Make_Toon__Group__Edge_Detection_001.inputs[0].default_value = 8
+        Make_Toon__Group__Edge_Detection_001.inputs[1].default_value = 0.019999999552965164
+
+        Make_Toon__Group__Mix_021 = nt.nodes.new('ShaderNodeMix')
+        Make_Toon__Group__Mix_021.location = (206.28, -115.1)
+        Make_Toon__Group__Mix_021.hide = True
+        Make_Toon__Group__Mix_021.data_type = 'RGBA'
+        Make_Toon__Group__Mix_021.factor_mode = 'UNIFORM'
+        Make_Toon__Group__Mix_021.blend_type = 'MIX'
+        Make_Toon__Group__Mix_021.clamp_factor = True
+        Make_Toon__Group__Mix_021.clamp_result = False
+        Make_Toon__Group__Mix_021.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Make_Toon__Group__Mix_021.inputs[2].default_value = 0.0
+        Make_Toon__Group__Mix_021.inputs[3].default_value = 0.0
+        Make_Toon__Group__Mix_021.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_021.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_021.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Mix_021.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_021.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_021.inputs[7].default_value = (1.0, 1.0, 1.0, 1.0)
+
+        Make_Toon__Group__Mix_022 = nt.nodes.new('ShaderNodeMix')
+        Make_Toon__Group__Mix_022.location = (7021.74, 332.38)
+        Make_Toon__Group__Mix_022.data_type = 'RGBA'
+        Make_Toon__Group__Mix_022.factor_mode = 'UNIFORM'
+        Make_Toon__Group__Mix_022.blend_type = 'ADD'
+        Make_Toon__Group__Mix_022.clamp_factor = True
+        Make_Toon__Group__Mix_022.clamp_result = False
+        Make_Toon__Group__Mix_022.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Make_Toon__Group__Mix_022.inputs[2].default_value = 0.0
+        Make_Toon__Group__Mix_022.inputs[3].default_value = 0.0
+        Make_Toon__Group__Mix_022.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_022.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_022.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_022.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Make_Toon__Group__Mix_022.inputs[0].default_value = 1.0
+
+        Make_Toon__Group__Math_009 = nt.nodes.new('ShaderNodeMath')
+        Make_Toon__Group__Math_009.location = (628.12, 43.97)
+        Make_Toon__Group__Math_009.hide = True
+        Make_Toon__Group__Math_009.operation = 'MULTIPLY'
+        Make_Toon__Group__Math_009.use_clamp = False
+        Make_Toon__Group__Math_009.inputs[2].default_value = 0.5
+        Make_Toon__Group__Math_009.inputs[0].default_value = True
+        Make_Toon__Group__Math_009.inputs[1].default_value = False
+
+        Make_Toon__Group__Math_010 = nt.nodes.new('ShaderNodeMath')
+        Make_Toon__Group__Math_010.location = (628.12, 7.53)
+        Make_Toon__Group__Math_010.hide = True
+        Make_Toon__Group__Math_010.operation = 'MULTIPLY'
+        Make_Toon__Group__Math_010.use_clamp = False
+        Make_Toon__Group__Math_010.inputs[2].default_value = 0.5
+        Make_Toon__Group__Math_010.inputs[0].default_value = True
+        Make_Toon__Group__Math_010.inputs[1].default_value = False
 
         Make_Toon__Group__Group_023__Attribute_004 = nt.nodes.new('ShaderNodeAttribute')
         Make_Toon__Group__Group_023__Attribute_004.location = (23.57, -151.28)
@@ -1001,7 +1085,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Group_023__Attribute_004.attribute_name = 'valEnh'
 
         Make_Toon__Group__Group_023__Attribute_005 = nt.nodes.new('ShaderNodeAttribute')
-        Make_Toon__Group__Group_023__Attribute_005.location = (-258.41, -292.87)
+        Make_Toon__Group__Group_023__Attribute_005.location = (-258.41, -301.29)
         Make_Toon__Group__Group_023__Attribute_005.label = 'World Color'
         Make_Toon__Group__Group_023__Attribute_005.hide = True
         Make_Toon__Group__Group_023__Attribute_005.attribute_type = 'GEOMETRY'
@@ -1162,6 +1246,20 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         Make_Toon__Group__Group_018__Math.inputs[2].default_value = 0.5
         Make_Toon__Group__Group_018__Math.inputs[1].default_value = 0.10000000149011612
 
+        Make_Toon__Group__Group_018__Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Group_018__Separate_Combined.location = (224.78, 344.47)
+        Make_Toon__Group__Group_018__Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Make_Toon__Group__Group_018__Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Make_Toon__Group__Group_018__Join_Combined.location = (1066.97, 391.86)
+        Make_Toon__Group__Group_018__Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Make_Toon__Group__Group_018__Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Group_018__Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Group_018__Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Group_018__Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Group_018__Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Make_Toon__Group__Group_018__Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
         Make_Toon__Group__Group_025__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
         Make_Toon__Group__Group_025__Attribute_001.location = (0.0, -123.16)
         Make_Toon__Group__Group_025__Attribute_001.hide = True
@@ -1195,6 +1293,8 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
 
         nt.links.new(Texture_Coordinate.outputs['UV'], Mapping.inputs['Vector'])
         nt.links.new(Mapping.outputs['Vector'], Image_Texture.inputs['Vector'])
+        nt.links.new(Image_Texture_001.outputs['Alpha'], Build_Face_Ramp.inputs['Face Map'])
+        nt.links.new(Face_Ramp_Builder__Map_Range.outputs['Result'], Build_Face_Ramp.inputs['Face Value'])
         nt.links.new(Face_Ramp_Builder__Mapping.outputs['Vector'], Image_Texture_001.inputs['Vector'])
         nt.links.new(Face_Ramp_Builder__Group_002.outputs['Oxy'], Face_Ramp_Builder__Vector_Math.inputs[0])
         nt.links.new(Face_Ramp_Builder__Vector_Math.outputs['Vector'], Face_Ramp_Builder__Vector_Math_004.inputs[0])
@@ -1210,21 +1310,28 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         nt.links.new(Face_Ramp_Builder__Attribute_002.outputs['Vector'], Face_Ramp_Builder__Group_001.inputs['Light Dir'])
         nt.links.new(Face_Ramp_Builder__Geometry.outputs['Normal'], Face_Ramp_Builder__Group_001.inputs['Normal'])
         nt.links.new(Face_Ramp_Builder__Map_Range.outputs['Result'], Face_Ramp_Builder__Math_003.inputs[0])
-        nt.links.new(Group_Input.outputs['Alpha'], Make_Toon__Group_004.inputs['Alpha'])
+        nt.links.new(Make_Toon__Join_Combined.outputs['Combined'], Make_Toon__Group_004.inputs['Combined'])
         nt.links.new(Make_Toon__Group_004.outputs['Shader'], Group_Output.inputs['Shader'])
-        nt.links.new(Make_Toon__Group_004.outputs['To AgX'], Group_Output.inputs['To AgrX'])
+        nt.links.new(Make_Toon__Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
+        nt.links.new(Group_Input.outputs['Alpha'], Make_Toon__Join_Combined.inputs['Alpha'])
         nt.links.new(Face_Ramp_Builder__Group__Vector_Math_002.outputs['Vector'], Face_Ramp_Builder__Vector_Math_004.inputs[1])
         nt.links.new(Face_Ramp_Builder__Group__Vector_Math_001.outputs['Vector'], Face_Ramp_Builder__Vector_Math_003.inputs[1])
         nt.links.new(Face_Ramp_Builder__Group__Attribute_001.outputs['Vector'], Face_Ramp_Builder__Group__Group_004.inputs['Oxyz'])
         nt.links.new(Face_Ramp_Builder__Group__Attribute.outputs['Vector'], Face_Ramp_Builder__Group__Group_003.inputs['Oxyz'])
         nt.links.new(Face_Ramp_Builder__Group__Group_004.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_002.inputs[0])
         nt.links.new(Face_Ramp_Builder__Group__Group_003.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_001.inputs[0])
+        nt.links.new(Face_Ramp_Builder__Group__Attribute_002.outputs['Vector'], Face_Ramp_Builder__Group__Group_005.inputs['Oxyz'])
+        nt.links.new(Face_Ramp_Builder__Group__Group_005.outputs['Oxy'], Face_Ramp_Builder__Group__Vector_Math_003.inputs[0])
         nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Group_004.inputs['Normal'])
         nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Group_002.inputs['Normal'])
         nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Group_001.inputs['Normal'])
-        nt.links.new(Make_Toon__Group__Add_MatCap.outputs['Combined'], Make_Toon__Group_004.inputs['Combined'])
-        nt.links.new(Make_Toon__Group__Add_MatCap.outputs['Combined'], Group_Output.inputs['Combined'])
-        nt.links.new(Make_Toon__Group__Group_002.outputs['NdotL'], Group_Output.inputs['Diffuse Mask'])
+        nt.links.new(Make_Toon__Group__Separate_Combined.outputs['Combined'], Make_Toon__Join_Combined.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Group_002.outputs['NdotL'], Make_Toon__Join_Combined.inputs['Diffuse Mask'])
+        nt.links.new(Make_Toon__Group__Group_019.outputs['Enhanced Shading'], Make_Toon__Join_Combined.inputs['Post Diffuse Mask'])
+        nt.links.new(Make_Toon__Group__Group_005.outputs['Shading'], Make_Toon__Join_Combined.inputs['SSS Mask'])
+        nt.links.new(Make_Toon__Group__Map_Range_007.outputs['Result'], Make_Toon__Join_Combined.inputs['Rim Mask'])
+        nt.links.new(Make_Toon__Group__Mix_019.outputs[2], Make_Toon__Join_Combined.inputs['Back Mask'])
+        nt.links.new(Make_Toon__Group__Group_001.outputs['Toon'], Make_Toon__Join_Combined.inputs['Light Sources Mask'])
         nt.links.new(Image_Texture.outputs['Color'], Make_Toon__Group__Group_027.inputs['Limit Color'])
         nt.links.new(Make_Toon__Group__Mix_025.outputs[2], Make_Toon__Group__Mix_008.inputs[6])
         nt.links.new(Make_Toon__Group__Group_027.outputs['Limited Color'], Make_Toon__Group__Mix_008.inputs[7])
@@ -1248,7 +1355,7 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         nt.links.new(Make_Toon__Group__Map_Range_001.outputs['Result'], Make_Toon__Group__Mix_012.inputs[7])
         nt.links.new(Make_Toon__Group__Mix_006.outputs[2], Make_Toon__Group__Mix_013.inputs[6])
         nt.links.new(Make_Toon__Group__Map_Range_001.outputs['Result'], Make_Toon__Group__Mix_013.inputs[7])
-        nt.links.new(Make_Toon__Group__Group_017.outputs['Shading'], Make_Toon__Group__Math.inputs[0])
+        nt.links.new(Make_Toon__Group__Group_005.outputs['Shading'], Make_Toon__Group__Math.inputs[0])
         nt.links.new(Make_Toon__Group__Math_001.outputs['Value'], Make_Toon__Group__Math_003.inputs[0])
         nt.links.new(Make_Toon__Group__Math.outputs['Value'], Make_Toon__Group__Math_003.inputs[1])
         nt.links.new(Make_Toon__Group__Mix_008.outputs[2], Make_Toon__Group__Mix_014.inputs[6])
@@ -1259,31 +1366,32 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         nt.links.new(Make_Toon__Group__Vector_Math_001.outputs['Value'], Make_Toon__Group__Mix_011.inputs[0])
         nt.links.new(Make_Toon__Group__Mix_009.outputs[2], Make_Toon__Group__Mix_011.inputs[6])
         nt.links.new(Make_Toon__Group__Mix_014.outputs[2], Make_Toon__Group__Mix_011.inputs[7])
-        nt.links.new(Make_Toon__Group__Mix_010.outputs[2], Make_Toon__Group__Mix_016.inputs[6])
+        nt.links.new(Make_Toon__Group__Mix_022.outputs[2], Make_Toon__Group__Mix_016.inputs[6])
         nt.links.new(Make_Toon__Group__Mix_017.outputs[2], Make_Toon__Group__Mix_016.inputs[7])
+        nt.links.new(Make_Toon__Group__Separate_Combined_001.outputs['Combined'], Make_Toon__Group__Mix_010.inputs[6])
         nt.links.new(Make_Toon__Group__Mix_015.outputs[2], Make_Toon__Group__Mix_010.inputs[7])
-        nt.links.new(Make_Toon__Group__Mix_023.outputs[2], Make_Toon__Group__Group_009.inputs['Shading'])
-        nt.links.new(Make_Toon__Group__Group_008.outputs['Fresnel'], Make_Toon__Group__Group_009.inputs['Fresnel (Required)'])
-        nt.links.new(Make_Toon__Group__Mix_007.outputs[2], Make_Toon__Group__Mix_021.inputs[6])
-        nt.links.new(Make_Toon__Group__Mix_019.outputs[2], Make_Toon__Group__Mix_023.inputs[6])
+        nt.links.new(Make_Toon__Group__Mix_019.outputs[2], Make_Toon__Group__Group_009.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Group_008.outputs['Fresnel'], Make_Toon__Group__Group_009.inputs['Mix With Fresnel'])
         nt.links.new(Make_Toon__Group__Invert_Color_001.outputs['Color'], Make_Toon__Group__Mix_020.inputs[0])
         nt.links.new(Image_Texture.outputs['Color'], Make_Toon__Group__Mix_020.inputs[6])
         nt.links.new(Group_Input.outputs['Shadow Color'], Make_Toon__Group__Mix_020.inputs[7])
         nt.links.new(Make_Toon__Group__Group_019.outputs['Enhanced Shading'], Make_Toon__Group__Invert_Color_001.inputs['Color'])
         nt.links.new(Make_Toon__Group__Mix_020.outputs[2], Make_Toon__Group__Group_003.inputs['Color A'])
         nt.links.new(Make_Toon__Group__Combine_Color.outputs['Color'], Make_Toon__Group__Group_003.inputs['Color B'])
-        nt.links.new(Make_Toon__Group__Group_013.outputs['Shading'], Make_Toon__Group__Group_019.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Group.outputs['Shading'], Make_Toon__Group__Group_019.inputs['Shading'])
         nt.links.new(Make_Toon__Group__Group_003.outputs['Color'], Make_Toon__Group__Mix_018.inputs[6])
         nt.links.new(Make_Toon__Group__Mix_001.outputs[2], Make_Toon__Group__Mix_018.inputs[7])
-        nt.links.new(Make_Toon__Group__Mix_021.outputs[2], Make_Toon__Group__Group_013.inputs['Shading'])
-        nt.links.new(Make_Toon__Group__Group_008.outputs['Fresnel'], Make_Toon__Group__Group_013.inputs['Fresnel (Required)'])
-        nt.links.new(Make_Toon__Group__Mix_021.outputs[2], Make_Toon__Group__Group_017.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Math_009.outputs['Value'], Make_Toon__Group__Group_013.inputs['Disable Toon Style'])
+        nt.links.new(Make_Toon__Group__Mix_007.outputs[2], Make_Toon__Group__Group_013.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Math_010.outputs['Value'], Make_Toon__Group__Group_017.inputs['Disable SSS Style'])
         nt.links.new(Make_Toon__Group__Group_013.outputs['Toon Style'], Make_Toon__Group__Group_017.inputs['Toon Style (If only using Toon Style)'])
+        nt.links.new(Make_Toon__Group__Mix_007.outputs[2], Make_Toon__Group__Group_017.inputs['Shading'])
         nt.links.new(Make_Toon__Group__Group_002.outputs['NdotL'], Make_Toon__Group__Mix_007.inputs[6])
+        nt.links.new(Build_Face_Ramp.outputs['Custom Ramp'], Make_Toon__Group__Mix_007.inputs[7])
         nt.links.new(Make_Toon__Group__Vector_Math.outputs['Value'], Make_Toon__Group__Mix_019.inputs[0])
         nt.links.new(Make_Toon__Group__Group_004.outputs['NdotL'], Make_Toon__Group__Mix_019.inputs[7])
         nt.links.new(Group_Input.outputs['Normal'], Make_Toon__Group__Group_012.inputs['Normal'])
-        nt.links.new(Make_Toon__Group__Group_017.outputs['Shading'], Make_Toon__Group__Mix_024.inputs[6])
+        nt.links.new(Make_Toon__Group__Group_005.outputs['Shading'], Make_Toon__Group__Mix_024.inputs[6])
         nt.links.new(Make_Toon__Group__Mix.outputs[0], Make_Toon__Group__Mix_024.inputs[7])
         nt.links.new(Make_Toon__Group__Separate_Color.outputs['Blue'], Make_Toon__Group__Mix.inputs[2])
         nt.links.new(Make_Toon__Group__Group_001.outputs['Toon'], Make_Toon__Group__Separate_Color.inputs['Color'])
@@ -1309,7 +1417,17 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         nt.links.new(Make_Toon__Group__Math_006.outputs['Value'], Make_Toon__Group__Map_Range_006.inputs[1])
         nt.links.new(Make_Toon__Group__Mix_028.outputs[2], Make_Toon__Group__Map_Range_007.inputs['Value'])
         nt.links.new(Make_Toon__Group__Math_007.outputs['Value'], Make_Toon__Group__Map_Range_007.inputs[1])
-        nt.links.new(Make_Toon__Group__Mix_016.outputs[2], Make_Toon__Group__Add_MatCap.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Join_Combined.outputs['Combined'], Make_Toon__Group__Add_MatCap.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Add_MatCap.inputs['Normal'])
+        nt.links.new(Make_Toon__Group__Mix_016.outputs[2], Make_Toon__Group__Join_Combined.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Add_MatCap.outputs['Combined'], Make_Toon__Group__Separate_Combined.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Mix_011.outputs[2], Make_Toon__Group__Join_Combined_001.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Group_013.outputs['Shading'], Make_Toon__Group__Group.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Group_017.outputs['Shading'], Make_Toon__Group__Group_005.inputs['Shading'])
+        nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Edge_Detection_001.inputs['Normal'])
+        nt.links.new(Make_Toon__Group__Edge_Detection_001.outputs['Co-Planar Delta'], Make_Toon__Group__Mix_021.inputs[0])
+        nt.links.new(Make_Toon__Group__Mix_010.outputs[2], Make_Toon__Group__Mix_022.inputs[6])
+        nt.links.new(Make_Toon__Group__Mix_021.outputs[2], Make_Toon__Group__Mix_022.inputs[7])
         nt.links.new(Make_Toon__Group__Group_023__Math_003.outputs['Value'], Make_Toon__Group__Mix_018.inputs[0])
         nt.links.new(Make_Toon__Group__Group_023__Math_003.outputs['Value'], Make_Toon__Group__Mix.inputs[0])
         nt.links.new(Make_Toon__Group__Group_023__Math_003.outputs['Value'], Make_Toon__Group__Mix_026.inputs[0])
@@ -1324,17 +1442,20 @@ class ShaderNodeCompiled_Strinova__Face_Starter(ShaderNode):
         nt.links.new(Make_Toon__Group__Group_023__Attribute_008.outputs['Factor'], Make_Toon__Group__Group_023__Math_001.inputs[0])
         nt.links.new(Make_Toon__Group__Group_023__Attribute_008.outputs['Factor'], Make_Toon__Group__Group_023__Math_002.inputs[0])
         nt.links.new(Make_Toon__Group__Group_023__Math.outputs['Value'], Make_Toon__Group__Group_023__Math_003.inputs[1])
-        nt.links.new(Make_Toon__Group__Group_018__Mix_005.outputs[2], Make_Toon__Group__Mix_010.inputs[6])
+        nt.links.new(Make_Toon__Group__Group_018__Join_Combined.outputs['Combined'], Make_Toon__Group__Separate_Combined_001.inputs['Combined'])
         nt.links.new(Make_Toon__Group__Group_018__Map_Range_001.outputs['Result'], Make_Toon__Group__Group_018__Mix_004.inputs[0])
-        nt.links.new(Make_Toon__Group__Mix_011.outputs[2], Make_Toon__Group__Group_018__Mix_004.inputs[6])
+        nt.links.new(Make_Toon__Group__Group_018__Separate_Combined.outputs['Combined'], Make_Toon__Group__Group_018__Mix_004.inputs[6])
         nt.links.new(Make_Toon__Group__Math_005.outputs['Value'], Make_Toon__Group__Group_018__Mix_005.inputs[0])
-        nt.links.new(Make_Toon__Group__Mix_011.outputs[2], Make_Toon__Group__Group_018__Mix_005.inputs[6])
+        nt.links.new(Make_Toon__Group__Group_018__Separate_Combined.outputs['Combined'], Make_Toon__Group__Group_018__Mix_005.inputs[6])
         nt.links.new(Make_Toon__Group__Group_018__Mix_004.outputs[2], Make_Toon__Group__Group_018__Mix_005.inputs[7])
-        nt.links.new(Group_Input.outputs['Normal'], Make_Toon__Group__Group_018__Group.inputs['Normal'])
+        nt.links.new(Make_Toon__Group__Group_012.outputs['Normal'], Make_Toon__Group__Group_018__Group.inputs['Normal'])
         nt.links.new(Make_Toon__Group__Group_018__Attribute.outputs['Vector'], Make_Toon__Group__Group_018__Group_004.inputs['Light Dir'])
         nt.links.new(Make_Toon__Group__Group_018__Group.outputs['Normal'], Make_Toon__Group__Group_018__Group_004.inputs['Normal'])
         nt.links.new(Make_Toon__Group__Group_018__Group_004.outputs['Specular'], Make_Toon__Group__Group_018__Map_Range_001.inputs['Value'])
         nt.links.new(Make_Toon__Group__Group_018__Math.outputs['Value'], Make_Toon__Group__Group_018__Map_Range_001.inputs[1])
+        nt.links.new(Make_Toon__Group__Join_Combined_001.outputs['Combined'], Make_Toon__Group__Group_018__Separate_Combined.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Group_018__Mix_005.outputs[2], Make_Toon__Group__Group_018__Join_Combined.inputs['Combined'])
+        nt.links.new(Make_Toon__Group__Group_018__Separate_Combined.outputs['Alpha'], Make_Toon__Group__Group_018__Join_Combined.inputs['Alpha'])
         nt.links.new(Make_Toon__Group__Group_025__Attribute_002.outputs['Vector'], Make_Toon__Group__Group_002.inputs['Light Dir'])
         nt.links.new(Make_Toon__Group__Group_025__Attribute_002.outputs['Vector'], Make_Toon__Group__Group_028.inputs['Light Dir'])
         nt.links.new(Make_Toon__Group__Group_025__Attribute_003.outputs['Vector'], Make_Toon__Group__Group_004.inputs['Light Dir'])

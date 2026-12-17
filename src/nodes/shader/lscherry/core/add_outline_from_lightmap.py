@@ -86,8 +86,9 @@ class ShaderNodeCompiled_Add_Outline_From_Lightmap(ShaderNode):
 
         Group_001 = nt.nodes.new('ShaderNodeGroup')
         Group_001.location = (-130.66, -6.95)
-        Group_001.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From LightMap')
+        Group_001.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From Id Map')
         Group_001.inputs[1].default_value = (0.0, 0.0, 0.0, 1.0)
+        Group_001.inputs[11].default_value = 0.6200000047683716
 
         Group = nt.nodes.new('ShaderNodeGroup')
         Group.location = (130.66, 6.95)
@@ -98,7 +99,7 @@ class ShaderNodeCompiled_Add_Outline_From_Lightmap(ShaderNode):
 
 
         nt.links.new(Group.outputs['Outline'], Group_Output.inputs['Outline'])
-        nt.links.new(Group_Input.outputs['Lighmap Alpha'], Group_001.inputs['Lighmap Alpha'])
+        nt.links.new(Group_Input.outputs['Lighmap Alpha'], Group_001.inputs['Id Map'])
         nt.links.new(Group_Input.outputs['Map 1'], Group_001.inputs['Map 1'])
         nt.links.new(Group_Input.outputs['Map 2'], Group_001.inputs['Map 2'])
         nt.links.new(Group_Input.outputs['Map 3'], Group_001.inputs['Map 3'])

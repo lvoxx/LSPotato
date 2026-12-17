@@ -20,10 +20,8 @@ class ShaderNodeCompiled_Add_Toon_Highlight(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Shading'].default_value = 1.0
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
-        self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -33,27 +31,20 @@ class ShaderNodeCompiled_Add_Toon_Highlight(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Shading.default_value = 1.0
         _sock_inp_Shading.min_value = 0.0
         _sock_inp_Shading.max_value = 1.0
-        _sock_inp_Shading.subtype = 'FACTOR'
         _sock_inp_Shading.hide_value = True
         _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_Pattern = nt.interface.new_socket(name='Pattern', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Pattern.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_Pattern.hide_value = True
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
         Group_Output.location = (714.94, 212.96)
@@ -72,4 +63,3 @@ class ShaderNodeCompiled_Add_Toon_Highlight(ShaderNode):
         nt.links.new(Group_Input_002.outputs['Combined'], Group_001.inputs['Combined'])
         nt.links.new(Group_Input_002.outputs['Shading'], Group_001.inputs['Shading'])
         nt.links.new(Group_Input_002.outputs['Color'], Group_001.inputs['Color'])
-        nt.links.new(Group_Input_002.outputs['Pattern'], Group_001.inputs['Pattern'])

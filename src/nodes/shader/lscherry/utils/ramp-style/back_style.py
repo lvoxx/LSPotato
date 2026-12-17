@@ -21,8 +21,6 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Disable Back Style'].default_value = False
         self.inputs['Shading'].default_value = 1.0
-        self.inputs['Fresnel (Required)'].default_value = 0.0
-        self.inputs['Back Style'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Size'].default_value = 0.8999999761581421
         self.inputs['Smooth'].default_value = 1.0
         self.inputs['Soft Shading Fac'].default_value = 0.75
@@ -41,13 +39,8 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         _sock_out_Shading.min_value = 0.0
         _sock_out_Shading.max_value = 1.0
         _sock_out_Shading.hide_value = True
-        _sock_out_Back_Style = nt.interface.new_socket(name='Back Style', in_out='OUTPUT', socket_type='NodeSocketVector')
-        _sock_out_Back_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_out_Back_Style.min_value = -3.4028234663852886e+38
-        _sock_out_Back_Style.max_value = 3.4028234663852886e+38
-        _sock_out_Back_Style.subtype = 'XYZ'
+        _sock_out_Back_Style = nt.interface.new_socket(name='Back Style', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_out_Back_Style.hide_value = True
-        _sock_out_Back_Style.dimensions = 3
         _sock_inp_Disable_Back_Style = nt.interface.new_socket(name='Disable Back Style', in_out='INPUT', socket_type='NodeSocketBool')
         _sock_inp_Disable_Back_Style.default_value = False
         _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketFloat')
@@ -55,18 +48,8 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         _sock_inp_Shading.min_value = -1.0
         _sock_inp_Shading.max_value = 1.0
         _sock_inp_Shading.hide_value = True
-        _sock_inp_Fresnel__Required = nt.interface.new_socket(name='Fresnel (Required)', in_out='INPUT', socket_type='NodeSocketFloat')
-        _sock_inp_Fresnel__Required.default_value = 0.0
-        _sock_inp_Fresnel__Required.min_value = -1.0
-        _sock_inp_Fresnel__Required.max_value = 1.0
-        _sock_inp_Fresnel__Required.hide_value = True
-        _sock_inp_Back_Style = nt.interface.new_socket(name='Back Style', in_out='INPUT', socket_type='NodeSocketVector')
-        _sock_inp_Back_Style.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Back_Style.min_value = -3.4028234663852886e+38
-        _sock_inp_Back_Style.max_value = 3.4028234663852886e+38
-        _sock_inp_Back_Style.subtype = 'XYZ'
+        _sock_inp_Back_Style = nt.interface.new_socket(name='Back Style', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Back_Style.hide_value = True
-        _sock_inp_Back_Style.dimensions = 3
         _sock_inp_Size = nt.interface.new_socket(name='Size', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Size.default_value = 0.8999999761581421
         _sock_inp_Size.min_value = 0.0
@@ -88,39 +71,8 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         _sock_inp_Mix_With_Fresnel.max_value = 1.0
         _sock_inp_Mix_With_Fresnel.subtype = 'FACTOR'
 
-        Group = nt.nodes.new('ShaderNodeGroup')
-        Group.location = (349.62, 140.68)
-        Group.width = 170.03
-        Group.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Harden')
-        Group.inputs[3].default_value = 1.0
-
-        Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-62.53, 18.87)
-
-        Group_015 = nt.nodes.new('ShaderNodeGroup')
-        Group_015.location = (349.62, 355.18)
-        Group_015.width = 170.03
-        Group_015.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Harden')
-        Group_015.inputs[3].default_value = 1.0
-
-        Group_003 = nt.nodes.new('ShaderNodeGroup')
-        Group_003.location = (30.28, -35.63)
-        Group_003.node_tree = ensure_node_group('.lscherry.utils.separator.Number Extract')
-
-        Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Group_004.location = (30.36, -35.63)
-        Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.Number Extract')
-
-        Group_006 = nt.nodes.new('ShaderNodeGroup')
-        Group_006.location = (30.21, -35.63)
-        Group_006.node_tree = ensure_node_group('.lscherry.utils.separator.Number Extract')
-
-        Group_007 = nt.nodes.new('ShaderNodeGroup')
-        Group_007.location = (30.19, -35.63)
-        Group_007.node_tree = ensure_node_group('.lscherry.utils.separator.Number Extract')
-
         Mix_001 = nt.nodes.new('ShaderNodeMix')
-        Mix_001.location = (627.07, 362.0)
+        Mix_001.location = (776.79, 289.95)
         Mix_001.data_type = 'FLOAT'
         Mix_001.factor_mode = 'UNIFORM'
         Mix_001.blend_type = 'MIX'
@@ -134,39 +86,8 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         Mix_001.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Mix_003 = nt.nodes.new('ShaderNodeMix')
-        Mix_003.location = (958.49, 288.48)
-        Mix_003.data_type = 'FLOAT'
-        Mix_003.factor_mode = 'UNIFORM'
-        Mix_003.blend_type = 'MIX'
-        Mix_003.clamp_factor = True
-        Mix_003.clamp_result = False
-        Mix_003.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix_003.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Mix_003.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Mix_003.inputs[6].default_value = (0.5, 0.5, 0.5, 1.0)
-        Mix_003.inputs[7].default_value = (0.5, 0.5, 0.5, 1.0)
-        Mix_003.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Mix_003.inputs[9].default_value = (0.0, 0.0, 0.0)
-
-        Mix_005 = nt.nodes.new('ShaderNodeMix')
-        Mix_005.location = (1402.48, 306.73)
-        Mix_005.data_type = 'RGBA'
-        Mix_005.factor_mode = 'UNIFORM'
-        Mix_005.blend_type = 'MIX'
-        Mix_005.clamp_factor = True
-        Mix_005.clamp_result = False
-        Mix_005.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix_005.inputs[2].default_value = 0.0
-        Mix_005.inputs[3].default_value = 0.0
-        Mix_005.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Mix_005.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Mix_005.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
-        Mix_005.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Mix_005.inputs[9].default_value = (0.0, 0.0, 0.0)
-
         Mix = nt.nodes.new('ShaderNodeMix')
-        Mix.location = (1657.66, 458.84)
+        Mix.location = (1316.46, 293.21)
         Mix.data_type = 'FLOAT'
         Mix.factor_mode = 'UNIFORM'
         Mix.blend_type = 'MIX'
@@ -180,152 +101,113 @@ class ShaderNodeCompiled_Back_Style(ShaderNode):
         Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
+        Group_Input = nt.nodes.new('NodeGroupInput')
+        Group_Input.location = (87.2, -64.78)
+
+        Group_Input_001 = nt.nodes.new('NodeGroupInput')
+        Group_Input_001.location = (-82.99, 214.27)
+
+        Group_Output = nt.nodes.new('NodeGroupOutput')
+        Group_Output.location = (1877.79, 281.05)
+        Group_Output.is_active_output = True
+
+        Group_015 = nt.nodes.new('ShaderNodeGroup')
+        Group_015.location = (499.35, 283.14)
+        Group_015.width = 170.03
+        Group_015.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Harden')
+        Group_015.inputs[3].default_value = 1.0
+
+        Group = nt.nodes.new('ShaderNodeGroup')
+        Group.location = (499.35, 68.63)
+        Group.width = 170.03
+        Group.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Harden')
+        Group.inputs[3].default_value = 1.0
+
         Mix_004 = nt.nodes.new('ShaderNodeMix')
-        Mix_004.location = (1402.48, 549.54)
-        Mix_004.data_type = 'RGBA'
+        Mix_004.location = (1617.81, 293.21)
+        Mix_004.data_type = 'FLOAT'
         Mix_004.factor_mode = 'UNIFORM'
         Mix_004.blend_type = 'MIX'
         Mix_004.clamp_factor = True
         Mix_004.clamp_result = False
         Mix_004.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix_004.inputs[2].default_value = 0.0
-        Mix_004.inputs[3].default_value = 0.0
         Mix_004.inputs[4].default_value = (0.0, 0.0, 0.0)
         Mix_004.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Mix_004.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+        Mix_004.inputs[6].default_value = (0.5, 0.5, 0.5, 1.0)
+        Mix_004.inputs[7].default_value = (0.5, 0.5, 0.5, 1.0)
         Mix_004.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_004.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (2750.89, 278.3)
-        Group_Output.is_active_output = True
+        Group_Input_005 = nt.nodes.new('NodeGroupInput')
+        Group_Input_005.location = (1617.81, 356.57)
 
-        Group_Input_003 = nt.nodes.new('NodeGroupInput')
-        Group_Input_003.location = (651.09, 140.51)
+        Separate_Bundle = nt.nodes.new('NodeSeparateBundle')
+        Separate_Bundle.location = (125.53, 394.0)
+        Separate_Bundle.active_index = 0
+        Separate_Bundle.define_signature = False
 
-        Math = nt.nodes.new('ShaderNodeMath')
-        Math.location = (266.85, -35.52)
-        Math.operation = 'GREATER_THAN'
-        Math.use_clamp = False
-        Math.inputs[1].default_value = 0.0
-        Math.inputs[2].default_value = 0.5
-
-        Group_Input_001 = nt.nodes.new('NodeGroupInput')
-        Group_Input_001.location = (30.02, -236.55)
-
-        Group_008 = nt.nodes.new('ShaderNodeGroup')
-        Group_008.location = (284.81, -63.48)
-        Group_008.node_tree = ensure_node_group('.lscherry.utils.separator.Number To Sequence')
-
-        Group_009 = nt.nodes.new('ShaderNodeGroup')
-        Group_009.location = (284.81, -175.09)
-        Group_009.node_tree = ensure_node_group('.lscherry.utils.separator.Number To Sequence')
-
-        Group_012 = nt.nodes.new('ShaderNodeGroup')
-        Group_012.location = (284.81, -420.9)
-        Group_012.node_tree = ensure_node_group('.lscherry.utils.separator.Number To Sequence')
-
-        Group_011 = nt.nodes.new('ShaderNodeGroup')
-        Group_011.location = (284.81, -305.56)
-        Group_011.node_tree = ensure_node_group('.lscherry.utils.separator.Number To Sequence')
-
-        Combine_XYZ = nt.nodes.new('ShaderNodeCombineXYZ')
-        Combine_XYZ.location = (927.76, -224.66)
-        Combine_XYZ.inputs[2].default_value = 0.0
-
-        Group_014 = nt.nodes.new('ShaderNodeGroup')
-        Group_014.location = (515.24, -36.37)
-        Group_014.node_tree = ensure_node_group('.lscherry.utils.separator.Number Compress')
-
-        Group_018 = nt.nodes.new('ShaderNodeGroup')
-        Group_018.location = (515.24, -269.13)
-        Group_018.node_tree = ensure_node_group('.lscherry.utils.separator.Number Compress')
-
-        Group_Input_002 = nt.nodes.new('NodeGroupInput')
-        Group_Input_002.location = (29.61, -229.07)
-
-        Separate_XYZ = nt.nodes.new('ShaderNodeSeparateXYZ')
-        Separate_XYZ.location = (277.86, -255.73)
+        Stylized_Fresnel = nt.nodes.new('ShaderNodeGroup')
+        Stylized_Fresnel.location = (1142.72, 145.86)
+        Stylized_Fresnel.hide = True
+        Stylized_Fresnel.node_tree = ensure_node_group('.lscherry.utils.procedural.Stylized Fresnel')
+        Stylized_Fresnel.inputs[0].default_value = 0.0
+        Stylized_Fresnel.inputs[1].default_value = (0.0, 0.0, 0.0)
 
         Mix_002 = nt.nodes.new('ShaderNodeMix')
-        Mix_002.location = (2143.33, 200.28)
-        Mix_002.data_type = 'VECTOR'
+        Mix_002.location = (985.12, 297.84)
+        Mix_002.data_type = 'FLOAT'
         Mix_002.factor_mode = 'UNIFORM'
         Mix_002.blend_type = 'MIX'
         Mix_002.clamp_factor = True
         Mix_002.clamp_result = False
         Mix_002.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix_002.inputs[2].default_value = 0.0
-        Mix_002.inputs[3].default_value = 0.0
+        Mix_002.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix_002.inputs[5].default_value = (0.0, 0.0, 0.0)
         Mix_002.inputs[6].default_value = (0.5, 0.5, 0.5, 1.0)
         Mix_002.inputs[7].default_value = (0.5, 0.5, 0.5, 1.0)
         Mix_002.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_002.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group_Input_004 = nt.nodes.new('NodeGroupInput')
-        Group_Input_004.location = (1921.23, -193.61)
+        Math = nt.nodes.new('ShaderNodeMath')
+        Math.location = (774.52, 106.53)
+        Math.hide = True
+        Math.operation = 'GREATER_THAN'
+        Math.use_clamp = False
+        Math.inputs[1].default_value = 0.0
+        Math.inputs[2].default_value = 0.5
 
-        Mix_006 = nt.nodes.new('ShaderNodeMix')
-        Mix_006.location = (2234.62, 444.61)
-        Mix_006.data_type = 'FLOAT'
-        Mix_006.factor_mode = 'UNIFORM'
-        Mix_006.blend_type = 'MIX'
-        Mix_006.clamp_factor = True
-        Mix_006.clamp_result = False
-        Mix_006.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix_006.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Mix_006.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Mix_006.inputs[6].default_value = (0.5, 0.5, 0.5, 1.0)
-        Mix_006.inputs[7].default_value = (0.5, 0.5, 0.5, 1.0)
-        Mix_006.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Mix_006.inputs[9].default_value = (0.0, 0.0, 0.0)
-
-        Group_Input_005 = nt.nodes.new('NodeGroupInput')
-        Group_Input_005.location = (2234.62, 526.74)
+        Combine_Bundle = nt.nodes.new('NodeCombineBundle')
+        Combine_Bundle.location = (992.56, -213.78)
+        Combine_Bundle.active_index = 0
+        Combine_Bundle.define_signature = False
+        Combine_Bundle.inputs[0].default_value = 1.0
 
 
+        nt.links.new(Separate_Bundle.outputs['_Override'], Mix_001.inputs[0])
+        nt.links.new(Group.outputs['Shading'], Mix_001.inputs[2])
+        nt.links.new(Group_015.outputs['Shading'], Mix_001.inputs[3])
+        nt.links.new(Mix_002.outputs[0], Mix.inputs[0])
+        nt.links.new(Mix_001.outputs[0], Mix.inputs[2])
+        nt.links.new(Stylized_Fresnel.outputs['Fresnel'], Mix.inputs[3])
+        nt.links.new(Mix_004.outputs[0], Group_Output.inputs['Shading'])
+        nt.links.new(Combine_Bundle.outputs['Bundle'], Group_Output.inputs['Back Style'])
+        nt.links.new(Group_Input.outputs['Shading'], Group_015.inputs['Shading'])
+        nt.links.new(Separate_Bundle.outputs['Size'], Group_015.inputs['Size'])
+        nt.links.new(Separate_Bundle.outputs['Smooth'], Group_015.inputs['Smooth'])
+        nt.links.new(Separate_Bundle.outputs['Soft Shading Fac'], Group_015.inputs['Soft Shading Fac'])
         nt.links.new(Group_Input.outputs['Shading'], Group.inputs['Shading'])
         nt.links.new(Group_Input.outputs['Size'], Group.inputs['Size'])
         nt.links.new(Group_Input.outputs['Smooth'], Group.inputs['Smooth'])
         nt.links.new(Group_Input.outputs['Soft Shading Fac'], Group.inputs['Soft Shading Fac'])
-        nt.links.new(Group_Input.outputs['Shading'], Group_015.inputs['Shading'])
-        nt.links.new(Group_007.outputs['Extracted'], Group_015.inputs['Size'])
-        nt.links.new(Group_006.outputs['Extracted'], Group_015.inputs['Smooth'])
-        nt.links.new(Group_004.outputs['Extracted'], Group_015.inputs['Soft Shading Fac'])
-        nt.links.new(Separate_XYZ.outputs['Y'], Group_003.inputs['Compressed'])
-        nt.links.new(Group_003.outputs['Compressed'], Group_004.inputs['Compressed'])
-        nt.links.new(Separate_XYZ.outputs['X'], Group_006.inputs['Compressed'])
-        nt.links.new(Group_006.outputs['Compressed'], Group_007.inputs['Compressed'])
-        nt.links.new(Math.outputs['Value'], Mix_001.inputs[0])
-        nt.links.new(Group.outputs['Shading'], Mix_001.inputs[2])
-        nt.links.new(Group_015.outputs['Shading'], Mix_001.inputs[3])
-        nt.links.new(Math.outputs['Value'], Mix_003.inputs[0])
-        nt.links.new(Group_Input_003.outputs['Mix With Fresnel'], Mix_003.inputs[2])
-        nt.links.new(Group_003.outputs['Extracted'], Mix_003.inputs[3])
-        nt.links.new(Mix_003.outputs[0], Mix_005.inputs[0])
-        nt.links.new(Mix_001.outputs[0], Mix_005.inputs[7])
-        nt.links.new(Mix_003.outputs[0], Mix.inputs[0])
-        nt.links.new(Mix_005.outputs[2], Mix.inputs[2])
-        nt.links.new(Mix_004.outputs[2], Mix.inputs[3])
-        nt.links.new(Mix_003.outputs[0], Mix_004.inputs[0])
-        nt.links.new(Mix_001.outputs[0], Mix_004.inputs[6])
-        nt.links.new(Mix_006.outputs[0], Group_Output.inputs['Shading'])
-        nt.links.new(Mix_002.outputs[1], Group_Output.inputs['Back Style'])
-        nt.links.new(Group_Input_001.outputs['Back Style'], Math.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Size'], Group_008.inputs['Number'])
-        nt.links.new(Group_Input_002.outputs['Smooth'], Group_009.inputs['Number'])
-        nt.links.new(Group_Input_002.outputs['Mix With Fresnel'], Group_012.inputs['Number'])
-        nt.links.new(Group_Input_002.outputs['Soft Shading Fac'], Group_011.inputs['Number'])
-        nt.links.new(Group_014.outputs['Compressed'], Combine_XYZ.inputs['X'])
-        nt.links.new(Group_018.outputs['Compressed'], Combine_XYZ.inputs['Y'])
-        nt.links.new(Group_008.outputs['Sequence'], Group_014.inputs['Sequence 1'])
-        nt.links.new(Group_009.outputs['Sequence'], Group_014.inputs['Sequence 2'])
-        nt.links.new(Group_011.outputs['Sequence'], Group_018.inputs['Sequence 1'])
-        nt.links.new(Group_012.outputs['Sequence'], Group_018.inputs['Sequence 2'])
-        nt.links.new(Group_Input_001.outputs['Back Style'], Separate_XYZ.inputs['Vector'])
+        nt.links.new(Group_Input_005.outputs['Disable Back Style'], Mix_004.inputs[0])
+        nt.links.new(Mix.outputs[0], Mix_004.inputs[2])
+        nt.links.new(Group_Input.outputs['Shading'], Mix_004.inputs[3])
+        nt.links.new(Group_Input_001.outputs['Back Style'], Separate_Bundle.inputs['Bundle'])
         nt.links.new(Math.outputs['Value'], Mix_002.inputs[0])
-        nt.links.new(Combine_XYZ.outputs['Vector'], Mix_002.inputs[4])
-        nt.links.new(Group_Input_004.outputs['Back Style'], Mix_002.inputs[5])
-        nt.links.new(Group_Input_005.outputs['Disable Back Style'], Mix_006.inputs[0])
-        nt.links.new(Mix.outputs[0], Mix_006.inputs[2])
-        nt.links.new(Group_Input_005.outputs['Shading'], Mix_006.inputs[3])
+        nt.links.new(Separate_Bundle.outputs['Mix With Fresnel'], Mix_002.inputs[2])
+        nt.links.new(Group_Input.outputs['Mix With Fresnel'], Mix_002.inputs[3])
+        nt.links.new(Group_Input.outputs['Mix With Fresnel'], Math.inputs[0])
+        nt.links.new(Group_Input.outputs['Size'], Combine_Bundle.inputs['Size'])
+        nt.links.new(Group_Input.outputs['Smooth'], Combine_Bundle.inputs['Smooth'])
+        nt.links.new(Group_Input.outputs['Soft Shading Fac'], Combine_Bundle.inputs['Soft Shading Fac'])
+        nt.links.new(Group_Input.outputs['Mix With Fresnel'], Combine_Bundle.inputs['Mix With Fresnel'])

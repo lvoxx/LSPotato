@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Add_MatCap(ShaderNode):
@@ -20,9 +20,9 @@ class ShaderNodeCompiled_Add_MatCap(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.5, 0.5, 0.5, 1.0)
         self.inputs['MatCap Color'].default_value = (1.0, 1.0, 1.0, 1.0)
-        self.inputs['MatCap Alpha'].default_value = 1.0
+        self.inputs['MatCap Blend BaseColor'].default_value = 1.0
+        self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -32,30 +32,33 @@ class ShaderNodeCompiled_Add_MatCap(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.5, 0.5, 0.5, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_MatCap_Color = nt.interface.new_socket(name='MatCap Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_MatCap_Color.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_MatCap_Alpha = nt.interface.new_socket(name='MatCap Alpha', in_out='INPUT', socket_type='NodeSocketFloat')
-        _sock_inp_MatCap_Alpha.default_value = 1.0
-        _sock_inp_MatCap_Alpha.min_value = 0.0
-        _sock_inp_MatCap_Alpha.max_value = 1.0
-        _sock_inp_MatCap_Alpha.subtype = 'FACTOR'
+        _sock_inp_MatCap_Blend_BaseColor = nt.interface.new_socket(name='MatCap Blend BaseColor', in_out='INPUT', socket_type='NodeSocketFloat')
+        _sock_inp_MatCap_Blend_BaseColor.default_value = 1.0
+        _sock_inp_MatCap_Blend_BaseColor.min_value = 0.0
+        _sock_inp_MatCap_Blend_BaseColor.max_value = 1.0
+        _sock_inp_MatCap_Blend_BaseColor.subtype = 'FACTOR'
+        _sock_inp_Normal = nt.interface.new_socket(name='Normal', in_out='INPUT', socket_type='NodeSocketVector')
+        _sock_inp_Normal.default_value = (0.0, 0.0, 0.0)
+        _sock_inp_Normal.min_value = -3.4028234663852886e+38
+        _sock_inp_Normal.max_value = 3.4028234663852886e+38
+        _sock_inp_Normal.hide_value = True
+        _sock_inp_Normal.dimensions = 3
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (720.34, 198.26)
+        Group_Output.location = (896.17, 223.83)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-392.69, 100.14)
+        Group_Input.location = (-690.81, 98.64)
 
         Mix_003 = nt.nodes.new('ShaderNodeMix')
         Mix_003.location = (490.03, 225.18)
@@ -92,7 +95,7 @@ class ShaderNodeCompiled_Add_MatCap(ShaderNode):
         Mix_005.location = (70.19, 16.56)
         Mix_005.data_type = 'RGBA'
         Mix_005.factor_mode = 'UNIFORM'
-        Mix_005.blend_type = 'COLOR'
+        Mix_005.blend_type = 'EXCLUSION'
         Mix_005.clamp_factor = True
         Mix_005.clamp_result = True
         Mix_005.inputs[0].default_value = 1.0
@@ -119,15 +122,87 @@ class ShaderNodeCompiled_Add_MatCap(ShaderNode):
         Mix_006.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_006.inputs[9].default_value = (0.0, 0.0, 0.0)
 
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (672.7, 297.79)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
 
-        nt.links.new(Mix_003.outputs[2], Group_Output.inputs['Combined'])
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (-144.98, 208.68)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Use_Default_Normal = nt.nodes.new('ShaderNodeGroup')
+        Use_Default_Normal.location = (-503.45, -66.11)
+        Use_Default_Normal.hide = True
+        Use_Default_Normal.node_tree = ensure_node_group('.lscherry.utils.normal.Use Default Normal')
+
+        Mix_007 = nt.nodes.new('ShaderNodeMix')
+        Mix_007.location = (-292.01, 27.54)
+        Mix_007.hide = True
+        Mix_007.data_type = 'RGBA'
+        Mix_007.factor_mode = 'UNIFORM'
+        Mix_007.blend_type = 'MULTIPLY'
+        Mix_007.clamp_factor = True
+        Mix_007.clamp_result = True
+        Mix_007.inputs[0].default_value = 1.0
+        Mix_007.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Mix_007.inputs[2].default_value = 0.0
+        Mix_007.inputs[3].default_value = 0.0
+        Mix_007.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix_007.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Mix_007.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Mix_007.inputs[9].default_value = (0.0, 0.0, 0.0)
+
+        RGB_to_BW = nt.nodes.new('ShaderNodeRGBToBW')
+        RGB_to_BW.location = (-503.98, -169.26)
+        RGB_to_BW.hide = True
+
+        Invert_Color = nt.nodes.new('ShaderNodeInvert')
+        Invert_Color.location = (-508.52, -208.2)
+        Invert_Color.hide = True
+        Invert_Color.inputs[0].default_value = 1.0
+
+        Map_Range = nt.nodes.new('ShaderNodeMapRange')
+        Map_Range.location = (-502.53, -119.85)
+        Map_Range.hide = True
+        Map_Range.clamp = True
+        Map_Range.interpolation_type = 'LINEAR'
+        Map_Range.data_type = 'FLOAT_VECTOR'
+        Map_Range.inputs[0].default_value = 1.0
+        Map_Range.inputs[1].default_value = 0.0
+        Map_Range.inputs[2].default_value = 1.0
+        Map_Range.inputs[3].default_value = 0.0
+        Map_Range.inputs[4].default_value = 1.0
+        Map_Range.inputs[5].default_value = 4.0
+        Map_Range.inputs[7].default_value = (-1.0, -1.0, -1.0)
+        Map_Range.inputs[8].default_value = (1.0, 1.0, 1.0)
+        Map_Range.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Map_Range.inputs[10].default_value = (1.0, 1.0, 1.0)
+        Map_Range.inputs[11].default_value = (4.0, 4.0, 4.0)
+
+
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['Fac'], Mix_003.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_003.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_003.inputs[6])
         nt.links.new(Mix_006.outputs[2], Mix_003.inputs[7])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_004.inputs[6])
-        nt.links.new(Group_Input.outputs['MatCap Color'], Mix_004.inputs[7])
-        nt.links.new(Group_Input.outputs['MatCap Color'], Mix_005.inputs[6])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_005.inputs[7])
-        nt.links.new(Group_Input.outputs['MatCap Alpha'], Mix_006.inputs[0])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_004.inputs[6])
+        nt.links.new(Mix_007.outputs[2], Mix_004.inputs[7])
+        nt.links.new(Mix_007.outputs[2], Mix_005.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_005.inputs[7])
+        nt.links.new(Group_Input.outputs['MatCap Blend BaseColor'], Mix_006.inputs[0])
         nt.links.new(Mix_005.outputs[2], Mix_006.inputs[6])
         nt.links.new(Mix_004.outputs[2], Mix_006.inputs[7])
+        nt.links.new(Mix_003.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])
+        nt.links.new(Group_Input.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Group_Input.outputs['Normal'], Use_Default_Normal.inputs['Normal'])
+        nt.links.new(Group_Input.outputs['MatCap Color'], Mix_007.inputs[6])
+        nt.links.new(Invert_Color.outputs['Color'], Mix_007.inputs[7])
+        nt.links.new(Map_Range.outputs['Vector'], RGB_to_BW.inputs['Color'])
+        nt.links.new(RGB_to_BW.outputs['Val'], Invert_Color.inputs['Color'])
+        nt.links.new(Use_Default_Normal.outputs['Normal'], Map_Range.inputs['Vector'])

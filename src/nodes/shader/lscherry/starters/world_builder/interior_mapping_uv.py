@@ -31,11 +31,11 @@ class ShaderNodeCompiled_Interior_Mapping_UV(ShaderNode):
         )
         nt.color_tag = 'INPUT'
 
-        _sock_out_Vector = nt.interface.new_socket(name='Vector', in_out='OUTPUT', socket_type='NodeSocketVector')
-        _sock_out_Vector.default_value = (0.0, 0.0, 0.0)
-        _sock_out_Vector.min_value = -3.4028234663852886e+38
-        _sock_out_Vector.max_value = 3.4028234663852886e+38
-        _sock_out_Vector.dimensions = 3
+        _sock_out_Tangent_UV = nt.interface.new_socket(name='Tangent UV', in_out='OUTPUT', socket_type='NodeSocketVector')
+        _sock_out_Tangent_UV.default_value = (0.0, 0.0, 0.0)
+        _sock_out_Tangent_UV.min_value = -3.4028234663852886e+38
+        _sock_out_Tangent_UV.max_value = 3.4028234663852886e+38
+        _sock_out_Tangent_UV.dimensions = 3
         _sock_inp_Location = nt.interface.new_socket(name='Location', in_out='INPUT', socket_type='NodeSocketVector')
         _sock_inp_Location.default_value = (0.0, 0.0, 0.0)
         _sock_inp_Location.min_value = -3.4028234663852886e+38
@@ -121,7 +121,7 @@ class ShaderNodeCompiled_Interior_Mapping_UV(ShaderNode):
         Vector_Math_004.inputs[3].default_value = 1.0
 
 
-        nt.links.new(Mapping.outputs['Vector'], Group_Output.inputs['Vector'])
+        nt.links.new(Mapping.outputs['Vector'], Group_Output.inputs['Tangent UV'])
         nt.links.new(Vector_Math_004.outputs['Vector'], Vector_Math.inputs[0])
         nt.links.new(Texture_Coordinate.outputs['Object'], Vector_Math.inputs[1])
         nt.links.new(Vector_Math.outputs['Vector'], Vector_Math_001.inputs[0])

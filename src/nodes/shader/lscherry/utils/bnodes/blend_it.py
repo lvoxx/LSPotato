@@ -44,7 +44,7 @@ class ShaderNodeCompiled_Blend_It(ShaderNode):
         _sock_inp_Color_B.default_value = (1.0, 1.0, 1.0, 1.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (889.77, -262.67)
+        Group_Output.location = (944.85, -334.97)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
@@ -92,7 +92,7 @@ class ShaderNodeCompiled_Blend_It(ShaderNode):
         Mix_006.blend_type = 'MIX'
         Mix_006.clamp_factor = True
         Mix_006.clamp_result = True
-        Mix_006.inputs[0].default_value = 0.30000001192092896
+        Mix_006.inputs[0].default_value = 0.20000000298023224
         Mix_006.inputs[1].default_value = (0.5, 0.5, 0.5)
         Mix_006.inputs[2].default_value = 0.0
         Mix_006.inputs[3].default_value = 0.0
@@ -109,7 +109,7 @@ class ShaderNodeCompiled_Blend_It(ShaderNode):
         Mix_007.blend_type = 'MIX'
         Mix_007.clamp_factor = True
         Mix_007.clamp_result = True
-        Mix_007.inputs[0].default_value = 0.699999988079071
+        Mix_007.inputs[0].default_value = 0.800000011920929
         Mix_007.inputs[1].default_value = (0.5, 0.5, 0.5)
         Mix_007.inputs[2].default_value = 0.0
         Mix_007.inputs[3].default_value = 0.0
@@ -136,7 +136,7 @@ class ShaderNodeCompiled_Blend_It(ShaderNode):
         Mix_008.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Mix_009 = nt.nodes.new('ShaderNodeMix')
-        Mix_009.location = (30.16, -39.67)
+        Mix_009.location = (30.16, -35.67)
         Mix_009.data_type = 'RGBA'
         Mix_009.factor_mode = 'UNIFORM'
         Mix_009.blend_type = 'SOFT_LIGHT'

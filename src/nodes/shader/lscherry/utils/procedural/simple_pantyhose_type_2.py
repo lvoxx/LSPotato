@@ -68,91 +68,91 @@ class ShaderNodeCompiled_Simple_Pantyhose_Type_2(ShaderNode):
         _sock_inp_Roughness.subtype = 'FACTOR'
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-245.49, -95.03)
+        Group_Input.location = (-1713.0, 76.68)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (190.0, 0.0)
+        Group_Output.location = (1423.19, 303.45)
         Group_Output.is_active_output = True
 
-        Group_003__Voronoi_Texture = nt.nodes.new('ShaderNodeTexVoronoi')
-        Group_003__Voronoi_Texture.location = (-283.24, 318.64)
-        Group_003__Voronoi_Texture.voronoi_dimensions = '3D'
-        Group_003__Voronoi_Texture.distance = 'EUCLIDEAN'
-        Group_003__Voronoi_Texture.feature = 'SMOOTH_F1'
-        Group_003__Voronoi_Texture.normalize = False
-        Group_003__Voronoi_Texture.inputs[1].default_value = 0.0
-        Group_003__Voronoi_Texture.inputs[3].default_value = 0.0
-        Group_003__Voronoi_Texture.inputs[4].default_value = 0.5
-        Group_003__Voronoi_Texture.inputs[5].default_value = 2.0
-        Group_003__Voronoi_Texture.inputs[6].default_value = 1.0
-        Group_003__Voronoi_Texture.inputs[7].default_value = 0.5
-        Group_003__Voronoi_Texture.inputs[8].default_value = 1.0
+        Voronoi_Texture = nt.nodes.new('ShaderNodeTexVoronoi')
+        Voronoi_Texture.location = (-523.24, 218.64)
+        Voronoi_Texture.voronoi_dimensions = '3D'
+        Voronoi_Texture.distance = 'EUCLIDEAN'
+        Voronoi_Texture.feature = 'SMOOTH_F1'
+        Voronoi_Texture.normalize = False
+        Voronoi_Texture.inputs[1].default_value = 0.0
+        Voronoi_Texture.inputs[3].default_value = 0.0
+        Voronoi_Texture.inputs[4].default_value = 0.5
+        Voronoi_Texture.inputs[5].default_value = 2.0
+        Voronoi_Texture.inputs[6].default_value = 1.0
+        Voronoi_Texture.inputs[7].default_value = 0.5
+        Voronoi_Texture.inputs[8].default_value = 1.0
 
-        Group_003__Mapping = nt.nodes.new('ShaderNodeMapping')
-        Group_003__Mapping.location = (-561.61, 323.68)
-        Group_003__Mapping.vector_type = 'POINT'
-        Group_003__Mapping.inputs[1].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mapping.inputs[2].default_value = (0.0, 0.0, 0.0)
+        Mapping = nt.nodes.new('ShaderNodeMapping')
+        Mapping.location = (-801.61, 223.68)
+        Mapping.vector_type = 'POINT'
+        Mapping.inputs[1].default_value = (0.0, 0.0, 0.0)
+        Mapping.inputs[2].default_value = (0.0, 0.0, 0.0)
 
-        Group_003__Voronoi_Texture_001 = nt.nodes.new('ShaderNodeTexVoronoi')
-        Group_003__Voronoi_Texture_001.location = (-283.24, -51.01)
-        Group_003__Voronoi_Texture_001.voronoi_dimensions = '3D'
-        Group_003__Voronoi_Texture_001.distance = 'EUCLIDEAN'
-        Group_003__Voronoi_Texture_001.feature = 'SMOOTH_F1'
-        Group_003__Voronoi_Texture_001.normalize = False
-        Group_003__Voronoi_Texture_001.inputs[1].default_value = 0.0
-        Group_003__Voronoi_Texture_001.inputs[3].default_value = 0.0
-        Group_003__Voronoi_Texture_001.inputs[4].default_value = 0.5
-        Group_003__Voronoi_Texture_001.inputs[5].default_value = 2.0
-        Group_003__Voronoi_Texture_001.inputs[6].default_value = 1.0
-        Group_003__Voronoi_Texture_001.inputs[7].default_value = 0.5
-        Group_003__Voronoi_Texture_001.inputs[8].default_value = 1.0
+        Voronoi_Texture_001 = nt.nodes.new('ShaderNodeTexVoronoi')
+        Voronoi_Texture_001.location = (-523.24, -151.01)
+        Voronoi_Texture_001.voronoi_dimensions = '3D'
+        Voronoi_Texture_001.distance = 'EUCLIDEAN'
+        Voronoi_Texture_001.feature = 'SMOOTH_F1'
+        Voronoi_Texture_001.normalize = False
+        Voronoi_Texture_001.inputs[1].default_value = 0.0
+        Voronoi_Texture_001.inputs[3].default_value = 0.0
+        Voronoi_Texture_001.inputs[4].default_value = 0.5
+        Voronoi_Texture_001.inputs[5].default_value = 2.0
+        Voronoi_Texture_001.inputs[6].default_value = 1.0
+        Voronoi_Texture_001.inputs[7].default_value = 0.5
+        Voronoi_Texture_001.inputs[8].default_value = 1.0
 
-        Group_003__Mapping_001 = nt.nodes.new('ShaderNodeMapping')
-        Group_003__Mapping_001.location = (-561.61, -25.39)
-        Group_003__Mapping_001.vector_type = 'POINT'
-        Group_003__Mapping_001.inputs[1].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mapping_001.inputs[2].default_value = (0.0, 0.0, 1.5707963705062866)
+        Mapping_001 = nt.nodes.new('ShaderNodeMapping')
+        Mapping_001.location = (-801.61, -125.39)
+        Mapping_001.vector_type = 'POINT'
+        Mapping_001.inputs[1].default_value = (0.0, 0.0, 0.0)
+        Mapping_001.inputs[2].default_value = (0.0, 0.0, 1.5707963705062866)
 
-        Group_003__Mix = nt.nodes.new('ShaderNodeMix')
-        Group_003__Mix.location = (10.1, 253.46)
-        Group_003__Mix.data_type = 'RGBA'
-        Group_003__Mix.factor_mode = 'UNIFORM'
-        Group_003__Mix.blend_type = 'DARKEN'
-        Group_003__Mix.clamp_factor = True
-        Group_003__Mix.clamp_result = False
-        Group_003__Mix.inputs[0].default_value = 1.0
-        Group_003__Mix.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Group_003__Mix.inputs[2].default_value = 0.0
-        Group_003__Mix.inputs[3].default_value = 0.0
-        Group_003__Mix.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Mix = nt.nodes.new('ShaderNodeMix')
+        Mix.location = (-229.9, 153.46)
+        Mix.data_type = 'RGBA'
+        Mix.factor_mode = 'UNIFORM'
+        Mix.blend_type = 'DARKEN'
+        Mix.clamp_factor = True
+        Mix.clamp_result = False
+        Mix.inputs[0].default_value = 1.0
+        Mix.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Mix.inputs[2].default_value = 0.0
+        Mix.inputs[3].default_value = 0.0
+        Mix.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group_003__Math = nt.nodes.new('ShaderNodeMath')
-        Group_003__Math.location = (-980.07, -105.99)
-        Group_003__Math.operation = 'MULTIPLY'
-        Group_003__Math.use_clamp = False
-        Group_003__Math.inputs[1].default_value = 10.0
-        Group_003__Math.inputs[2].default_value = 0.5
+        Math = nt.nodes.new('ShaderNodeMath')
+        Math.location = (-1220.07, -205.99)
+        Math.operation = 'MULTIPLY'
+        Math.use_clamp = False
+        Math.inputs[1].default_value = 10.0
+        Math.inputs[2].default_value = 0.5
 
-        Group_003__Combine_XYZ = nt.nodes.new('ShaderNodeCombineXYZ')
-        Group_003__Combine_XYZ.location = (-779.84, -30.5)
-        Group_003__Combine_XYZ.inputs[1].default_value = 1.0
-        Group_003__Combine_XYZ.inputs[2].default_value = 1.0
+        Combine_XYZ = nt.nodes.new('ShaderNodeCombineXYZ')
+        Combine_XYZ.location = (-1019.84, -130.5)
+        Combine_XYZ.inputs[1].default_value = 1.0
+        Combine_XYZ.inputs[2].default_value = 1.0
 
-        Group_003__Math_001 = nt.nodes.new('ShaderNodeMath')
-        Group_003__Math_001.location = (-559.06, -323.68)
-        Group_003__Math_001.operation = 'MULTIPLY'
-        Group_003__Math_001.use_clamp = False
-        Group_003__Math_001.inputs[1].default_value = 100.0
-        Group_003__Math_001.inputs[2].default_value = 0.5
+        Math_001 = nt.nodes.new('ShaderNodeMath')
+        Math_001.location = (-799.06, -423.68)
+        Math_001.operation = 'MULTIPLY'
+        Math_001.use_clamp = False
+        Math_001.inputs[1].default_value = 100.0
+        Math_001.inputs[2].default_value = 0.5
 
-        Group_003__Color_Ramp = nt.nodes.new('ShaderNodeValToRGB')
-        Group_003__Color_Ramp.location = (226.19, 246.98)
-        Group_003__Color_Ramp.width = 240.0
-        _cr = Group_003__Color_Ramp.color_ramp
+        Color_Ramp = nt.nodes.new('ShaderNodeValToRGB')
+        Color_Ramp.location = (-13.81, 146.98)
+        Color_Ramp.width = 240.0
+        _cr = Color_Ramp.color_ramp
         _cr.color_mode = 'RGB'
         _cr.interpolation = 'LINEAR'
         _cr.hue_interpolation = 'NEAR'
@@ -163,99 +163,99 @@ class ShaderNodeCompiled_Simple_Pantyhose_Type_2(ShaderNode):
         _e = _cr.elements.new(1.0)
         _e.color = (0.0, 0.0, 0.0, 1.0)
 
-        Group_003__Bump = nt.nodes.new('ShaderNodeBump')
-        Group_003__Bump.location = (556.99, 241.77)
-        Group_003__Bump.invert = False
-        Group_003__Bump.inputs[0].default_value = 0.25
-        Group_003__Bump.inputs[1].default_value = 1.0
-        Group_003__Bump.inputs[2].default_value = 1.0
-        Group_003__Bump.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Bump = nt.nodes.new('ShaderNodeBump')
+        Bump.location = (316.99, 141.77)
+        Bump.invert = False
+        Bump.inputs[0].default_value = 0.25
+        Bump.inputs[1].default_value = 1.0
+        Bump.inputs[2].default_value = 1.0
+        Bump.inputs[4].default_value = (0.0, 0.0, 0.0)
 
-        Group_003__Specular_BSDF = nt.nodes.new('ShaderNodeEeveeSpecular')
-        Group_003__Specular_BSDF.location = (792.52, 317.75)
-        Group_003__Specular_BSDF.inputs[0].default_value = (0.0, 0.0, 0.0, 1.0)
-        Group_003__Specular_BSDF.inputs[1].default_value = (0.14003700017929077, 0.14003700017929077, 0.14003700017929077, 1.0)
-        Group_003__Specular_BSDF.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
-        Group_003__Specular_BSDF.inputs[4].default_value = 0.0
-        Group_003__Specular_BSDF.inputs[6].default_value = 0.0
-        Group_003__Specular_BSDF.inputs[7].default_value = 0.0
-        Group_003__Specular_BSDF.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group_003__Specular_BSDF.inputs[9].default_value = 0.0
+        Specular_BSDF = nt.nodes.new('ShaderNodeEeveeSpecular')
+        Specular_BSDF.location = (552.52, 217.75)
+        Specular_BSDF.inputs[0].default_value = (0.0, 0.0, 0.0, 1.0)
+        Specular_BSDF.inputs[1].default_value = (0.14003700017929077, 0.14003700017929077, 0.14003700017929077, 1.0)
+        Specular_BSDF.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Specular_BSDF.inputs[4].default_value = 0.0
+        Specular_BSDF.inputs[6].default_value = 0.0
+        Specular_BSDF.inputs[7].default_value = 0.0
+        Specular_BSDF.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Specular_BSDF.inputs[9].default_value = 0.0
 
-        Group_003__Shader_to_RGB = nt.nodes.new('ShaderNodeShaderToRGB')
-        Group_003__Shader_to_RGB.location = (980.07, 297.03)
+        Shader_to_RGB = nt.nodes.new('ShaderNodeShaderToRGB')
+        Shader_to_RGB.location = (740.07, 197.03)
 
-        Group_003__Mix_001 = nt.nodes.new('ShaderNodeMix')
-        Group_003__Mix_001.location = (1282.49, -20.24)
-        Group_003__Mix_001.data_type = 'RGBA'
-        Group_003__Mix_001.factor_mode = 'UNIFORM'
-        Group_003__Mix_001.blend_type = 'DODGE'
-        Group_003__Mix_001.clamp_factor = True
-        Group_003__Mix_001.clamp_result = False
-        Group_003__Mix_001.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Group_003__Mix_001.inputs[2].default_value = 0.0
-        Group_003__Mix_001.inputs[3].default_value = 0.0
-        Group_003__Mix_001.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_001.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_001.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Mix_001 = nt.nodes.new('ShaderNodeMix')
+        Mix_001.location = (1042.49, -120.24)
+        Mix_001.data_type = 'RGBA'
+        Mix_001.factor_mode = 'UNIFORM'
+        Mix_001.blend_type = 'DODGE'
+        Mix_001.clamp_factor = True
+        Mix_001.clamp_result = False
+        Mix_001.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Mix_001.inputs[2].default_value = 0.0
+        Mix_001.inputs[3].default_value = 0.0
+        Mix_001.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix_001.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Mix_001.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group_003__Group = nt.nodes.new('ShaderNodeGroup')
-        Group_003__Group.location = (798.92, 18.01)
+        Group = nt.nodes.new('ShaderNodeGroup')
+        Group.location = (558.92, -81.99)
 
-        Group_003__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Group_003__Attribute.location = (600.06, -7.45)
-        Group_003__Attribute.attribute_type = 'GEOMETRY'
-        Group_003__Attribute.attribute_name = 'm'
+        Attribute = nt.nodes.new('ShaderNodeAttribute')
+        Attribute.location = (360.06, -107.45)
+        Attribute.attribute_type = 'GEOMETRY'
+        Attribute.attribute_name = 'm'
 
-        Group_003__Mix_002 = nt.nodes.new('ShaderNodeMix')
-        Group_003__Mix_002.location = (1282.49, 216.66)
-        Group_003__Mix_002.data_type = 'RGBA'
-        Group_003__Mix_002.factor_mode = 'UNIFORM'
-        Group_003__Mix_002.blend_type = 'MIX'
-        Group_003__Mix_002.clamp_factor = True
-        Group_003__Mix_002.clamp_result = False
-        Group_003__Mix_002.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Group_003__Mix_002.inputs[2].default_value = 0.0
-        Group_003__Mix_002.inputs[3].default_value = 0.0
-        Group_003__Mix_002.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_002.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_002.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Group_003__Mix_002.inputs[9].default_value = (0.0, 0.0, 0.0)
+        Mix_002 = nt.nodes.new('ShaderNodeMix')
+        Mix_002.location = (1042.49, 116.66)
+        Mix_002.data_type = 'RGBA'
+        Mix_002.factor_mode = 'UNIFORM'
+        Mix_002.blend_type = 'MIX'
+        Mix_002.clamp_factor = True
+        Mix_002.clamp_result = False
+        Mix_002.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Mix_002.inputs[2].default_value = 0.0
+        Mix_002.inputs[3].default_value = 0.0
+        Mix_002.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix_002.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Mix_002.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Mix_002.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group_003__Math_002 = nt.nodes.new('ShaderNodeMath')
-        Group_003__Math_002.location = (993.73, 20.21)
-        Group_003__Math_002.operation = 'ADD'
-        Group_003__Math_002.use_clamp = False
-        Group_003__Math_002.inputs[0].default_value = 0.5
-        Group_003__Math_002.inputs[1].default_value = 0.10000000149011612
-        Group_003__Math_002.inputs[2].default_value = 0.5
+        Math_002 = nt.nodes.new('ShaderNodeMath')
+        Math_002.location = (753.73, -79.79)
+        Math_002.operation = 'ADD'
+        Math_002.use_clamp = False
+        Math_002.inputs[0].default_value = 0.5
+        Math_002.inputs[1].default_value = 0.10000000149011612
+        Math_002.inputs[2].default_value = 0.5
 
 
-        nt.links.new(Group_003__Mix_001.outputs[2], Group_Output.inputs['Color'])
-        nt.links.new(Group_003__Mix_002.outputs[2], Group_Output.inputs['Pattern'])
-        nt.links.new(Group_003__Bump.outputs['Normal'], Group_Output.inputs['Normal'])
-        nt.links.new(Group_003__Mapping.outputs['Vector'], Group_003__Voronoi_Texture.inputs['Vector'])
-        nt.links.new(Group_003__Math_001.outputs['Value'], Group_003__Voronoi_Texture.inputs['Scale'])
-        nt.links.new(Group_Input.outputs['UV'], Group_003__Mapping.inputs['Vector'])
-        nt.links.new(Group_003__Combine_XYZ.outputs['Vector'], Group_003__Mapping.inputs['Scale'])
-        nt.links.new(Group_003__Mapping_001.outputs['Vector'], Group_003__Voronoi_Texture_001.inputs['Vector'])
-        nt.links.new(Group_003__Math_001.outputs['Value'], Group_003__Voronoi_Texture_001.inputs['Scale'])
-        nt.links.new(Group_Input.outputs['UV'], Group_003__Mapping_001.inputs['Vector'])
-        nt.links.new(Group_003__Combine_XYZ.outputs['Vector'], Group_003__Mapping_001.inputs['Scale'])
-        nt.links.new(Group_003__Voronoi_Texture.outputs['Distance'], Group_003__Mix.inputs[6])
-        nt.links.new(Group_003__Voronoi_Texture_001.outputs['Distance'], Group_003__Mix.inputs[7])
-        nt.links.new(Group_Input.outputs['Size'], Group_003__Math.inputs[0])
-        nt.links.new(Group_003__Math.outputs['Value'], Group_003__Combine_XYZ.inputs['X'])
-        nt.links.new(Group_003__Math.outputs['Value'], Group_003__Math_001.inputs[0])
-        nt.links.new(Group_003__Mix.outputs[2], Group_003__Color_Ramp.inputs['Factor'])
-        nt.links.new(Group_003__Color_Ramp.outputs['Color'], Group_003__Bump.inputs['Height'])
-        nt.links.new(Group_Input.outputs['Roughness'], Group_003__Specular_BSDF.inputs['Roughness'])
-        nt.links.new(Group_003__Bump.outputs['Normal'], Group_003__Specular_BSDF.inputs['Normal'])
-        nt.links.new(Group_003__Specular_BSDF.outputs['BSDF'], Group_003__Shader_to_RGB.inputs['Shader'])
-        nt.links.new(Group_003__Shader_to_RGB.outputs['Color'], Group_003__Mix_001.inputs[0])
-        nt.links.new(Group_Input.outputs['Color'], Group_003__Mix_001.inputs[6])
-        nt.links.new(Group_Input.outputs['Highlight Color'], Group_003__Mix_001.inputs[7])
-        nt.links.new(Group_Input.outputs['Enable Dot'], Group_003__Mix_002.inputs[0])
-        nt.links.new(Group_003__Shader_to_RGB.outputs['Color'], Group_003__Mix_002.inputs[6])
-        nt.links.new(Group_003__Math_002.outputs['Value'], Group_003__Mix_002.inputs[7])
+        nt.links.new(Mix_001.outputs[2], Group_Output.inputs['Color'])
+        nt.links.new(Mix_002.outputs[2], Group_Output.inputs['Pattern'])
+        nt.links.new(Bump.outputs['Normal'], Group_Output.inputs['Normal'])
+        nt.links.new(Mapping.outputs['Vector'], Voronoi_Texture.inputs['Vector'])
+        nt.links.new(Math_001.outputs['Value'], Voronoi_Texture.inputs['Scale'])
+        nt.links.new(Group_Input.outputs['UV'], Mapping.inputs['Vector'])
+        nt.links.new(Combine_XYZ.outputs['Vector'], Mapping.inputs['Scale'])
+        nt.links.new(Mapping_001.outputs['Vector'], Voronoi_Texture_001.inputs['Vector'])
+        nt.links.new(Math_001.outputs['Value'], Voronoi_Texture_001.inputs['Scale'])
+        nt.links.new(Group_Input.outputs['UV'], Mapping_001.inputs['Vector'])
+        nt.links.new(Combine_XYZ.outputs['Vector'], Mapping_001.inputs['Scale'])
+        nt.links.new(Voronoi_Texture.outputs['Distance'], Mix.inputs[6])
+        nt.links.new(Voronoi_Texture_001.outputs['Distance'], Mix.inputs[7])
+        nt.links.new(Group_Input.outputs['Size'], Math.inputs[0])
+        nt.links.new(Math.outputs['Value'], Combine_XYZ.inputs['X'])
+        nt.links.new(Math.outputs['Value'], Math_001.inputs[0])
+        nt.links.new(Mix.outputs[2], Color_Ramp.inputs['Factor'])
+        nt.links.new(Color_Ramp.outputs['Color'], Bump.inputs['Height'])
+        nt.links.new(Group_Input.outputs['Roughness'], Specular_BSDF.inputs['Roughness'])
+        nt.links.new(Bump.outputs['Normal'], Specular_BSDF.inputs['Normal'])
+        nt.links.new(Specular_BSDF.outputs['BSDF'], Shader_to_RGB.inputs['Shader'])
+        nt.links.new(Shader_to_RGB.outputs['Color'], Mix_001.inputs[0])
+        nt.links.new(Group_Input.outputs['Color'], Mix_001.inputs[6])
+        nt.links.new(Group_Input.outputs['Highlight Color'], Mix_001.inputs[7])
+        nt.links.new(Group_Input.outputs['Enable Dot'], Mix_002.inputs[0])
+        nt.links.new(Shader_to_RGB.outputs['Color'], Mix_002.inputs[6])
+        nt.links.new(Math_002.outputs['Value'], Mix_002.inputs[7])

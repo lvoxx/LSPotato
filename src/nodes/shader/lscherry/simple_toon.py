@@ -63,6 +63,7 @@ class ShaderNodeCompiled_Simple_Toon(ShaderNode):
         Group_010 = nt.nodes.new('ShaderNodeGroup')
         Group_010.location = (327.22, 74.44)
         Group_010.node_tree = ensure_node_group('.lscherry.core.Toon Core')
+        Group_010.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
 
         Mix_001 = nt.nodes.new('ShaderNodeMix')
         Mix_001.location = (577.43, 78.75)

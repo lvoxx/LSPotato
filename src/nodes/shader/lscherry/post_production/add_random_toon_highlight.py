@@ -20,9 +20,7 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Shading'].default_value = 1.0
-        self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Size'].default_value = 0.7000000476837158
         self.inputs['Seed'].default_value = 0
         self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
@@ -35,25 +33,19 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Shading.default_value = 1.0
         _sock_inp_Shading.min_value = 0.0
         _sock_inp_Shading.max_value = 1.0
         _sock_inp_Shading.subtype = 'FACTOR'
         _sock_inp_Shading.hide_value = True
-        _sock_inp_Pattern = nt.interface.new_socket(name='Pattern', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Pattern.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_Pattern.hide_value = True
         _sock_inp_Size = nt.interface.new_socket(name='Size', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Size.default_value = 0.7000000476837158
         _sock_inp_Size.min_value = 0.0
@@ -70,11 +62,11 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
         _sock_inp_Normal.dimensions = 3
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (733.19, 45.67)
+        Group_Output.location = (1141.95, 262.32)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-1289.49, 20.33)
+        Group_Input.location = (-1520.5, 20.33)
 
         Layer_Weight = nt.nodes.new('ShaderNodeLayerWeight')
         Layer_Weight.location = (-971.71, 290.27)
@@ -177,7 +169,7 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
         Map_Range_001.inputs[11].default_value = (4.0, 4.0, 4.0)
 
         Mix_001 = nt.nodes.new('ShaderNodeMix')
-        Mix_001.location = (547.56, 319.48)
+        Mix_001.location = (763.06, 319.48)
         Mix_001.data_type = 'RGBA'
         Mix_001.factor_mode = 'UNIFORM'
         Mix_001.blend_type = 'MIX'
@@ -199,8 +191,26 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
         Group.node_tree = ensure_node_group('.lscherry.post_production.Add Toon Highlight')
         Group.inputs[0].default_value = 1.0
 
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (-1328.57, 76.37)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
 
-        nt.links.new(Mix_001.outputs[2], Group_Output.inputs['Combined'])
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (943.5, 332.36)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Separate_Combined_001 = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined_001.location = (499.54, 79.2)
+        Separate_Combined_001.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['Size'], Layer_Weight.inputs['Blend'])
         nt.links.new(Group_Input.outputs['Normal'], Layer_Weight.inputs['Normal'])
         nt.links.new(Layer_Weight.outputs['Facing'], Invert_Color.inputs['Color'])
@@ -216,9 +226,12 @@ class ShaderNodeCompiled_Add_Random_Toon_Highlight(ShaderNode):
         nt.links.new(Map_Range_001.outputs['Result'], Mix.inputs[3])
         nt.links.new(Group_Input.outputs['Seed'], Map_Range_001.inputs['Value'])
         nt.links.new(Group_Input_001.outputs['Fac'], Mix_001.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_001.inputs[6])
-        nt.links.new(Group.outputs['Combined'], Mix_001.inputs[7])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_001.inputs[6])
+        nt.links.new(Separate_Combined_001.outputs['Combined'], Mix_001.inputs[7])
         nt.links.new(Group_Input.outputs['Combined'], Group.inputs['Combined'])
         nt.links.new(Math.outputs['Value'], Group.inputs['Shading'])
-        nt.links.new(Group_Input.outputs['Pattern'], Group.inputs['Color'])
-        nt.links.new(Hue_Saturation_Value.outputs['Color'], Group.inputs['Pattern'])
+        nt.links.new(Hue_Saturation_Value.outputs['Color'], Group.inputs['Color'])
+        nt.links.new(Group_Input.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_001.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])
+        nt.links.new(Group.outputs['Combined'], Separate_Combined_001.inputs['Combined'])

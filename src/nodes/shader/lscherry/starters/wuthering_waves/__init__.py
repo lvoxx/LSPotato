@@ -3,12 +3,18 @@
 # ============================================================
 
 
+from .wuwa__add_frequent_hair_highlight import *
+from .wuwa__build_face_normal import *
 from .wuwa__build_face_ramp import *
 from .wuwa__build_ramp_from_map import *
 from .wuwa__build_ramps_from_map import *
+from .wuwa__build_ramps_from_map__10_slots import *
+from .wuwa__build_ramps_from_map__8_slots import *
 from .wuwa__color_adjust import *
+from .wuwa__face_normal_builder import *
 from .wuwa__face_ramp_builder import *
 from .wuwa__fx_cloth__lucilla import *
 from .wuwa__matcap_resolver import *
+from .wuwa__normal_map import *
 from .wuwa__ramp_texture_resolver import *
-from .wuwa__set_color_from_lightmap import *
+from .wuwa__set_color_from_map import *
