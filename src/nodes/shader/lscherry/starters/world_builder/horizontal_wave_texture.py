@@ -183,7 +183,14 @@ class ShaderNodeCompiled_Horizontal_Wave_Texture(ShaderNode):
         合并_XYZ = nt.nodes.new('ShaderNodeCombineXYZ')
         合并_XYZ.location = (-595.07, -23.99)
         合并_XYZ.hide = True
+        合并_XYZ.inputs[0].default_value = 0.0
         合并_XYZ.inputs[1].default_value = 1.0
+        合并_XYZ.inputs[2].default_value = 1.0
+
+        Group = nt.nodes.new('ShaderNodeGroup')
+        Group.location = (-772.27, -22.98)
+        Group.width = 160.0
+        Group.hide = True
 
         Math = nt.nodes.new('ShaderNodeMath')
         Math.location = (-662.76, -332.16)
@@ -212,23 +219,6 @@ class ShaderNodeCompiled_Horizontal_Wave_Texture(ShaderNode):
         Map_Range.inputs[9].default_value = (0.0, 0.0, 0.0)
         Map_Range.inputs[10].default_value = (1.0, 1.0, 1.0)
         Map_Range.inputs[11].default_value = (4.0, 4.0, 4.0)
-
-        Group__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Group__Attribute.location = (-216.09, -0.97)
-        Group__Attribute.attribute_type = 'GEOMETRY'
-        Group__Attribute.attribute_name = 'time'
-
-        Group__Math = nt.nodes.new('ShaderNodeMath')
-        Group__Math.location = (63.71, -69.55)
-        Group__Math.operation = 'MULTIPLY'
-        Group__Math.use_clamp = False
-        Group__Math.inputs[2].default_value = 0.5
-
-        Group__Math_001 = nt.nodes.new('ShaderNodeMath')
-        Group__Math_001.location = (63.71, -223.38)
-        Group__Math_001.operation = 'DIVIDE'
-        Group__Math_001.use_clamp = False
-        Group__Math_001.inputs[2].default_value = 0.5
 
 
         nt.links.new(Map_Range.outputs['Result'], Group_Output.inputs['Fac'])
@@ -259,9 +249,3 @@ class ShaderNodeCompiled_Horizontal_Wave_Texture(ShaderNode):
         nt.links.new(混合.outputs[2], Map_Range.inputs['Value'])
         nt.links.new(Group_Input.outputs['Min Value'], Map_Range.inputs[1])
         nt.links.new(Group_Input.outputs['Max Value'], Map_Range.inputs[2])
-        nt.links.new(Group__Math.outputs['Value'], 合并_XYZ.inputs['X'])
-        nt.links.new(Group__Math.outputs['Value'], 合并_XYZ.inputs['Z'])
-        nt.links.new(Group__Attribute.outputs['Factor'], Group__Math.inputs[0])
-        nt.links.new(Group_Input.outputs['Time Strength'], Group__Math.inputs[1])
-        nt.links.new(Group__Attribute.outputs['Factor'], Group__Math_001.inputs[0])
-        nt.links.new(Group_Input.outputs['Time Strength'], Group__Math_001.inputs[1])

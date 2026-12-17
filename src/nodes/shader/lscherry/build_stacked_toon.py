@@ -19,8 +19,6 @@ class ShaderNodeCompiled_Build_Stacked_Toon(ShaderNode):
 
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
-        self.inputs['Stack'].default_value = (0.0, 0.0, 0.0, 1.0)
-        self.inputs['Alpha'].default_value = 1.0
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -31,46 +29,36 @@ class ShaderNodeCompiled_Build_Stacked_Toon(ShaderNode):
         nt.color_tag = 'SHADER'
 
         _sock_out_Shader = nt.interface.new_socket(name='Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
-        _sock_out_To_AgX = nt.interface.new_socket(name='To AgX', in_out='OUTPUT', socket_type='NodeSocketShader')
-        _sock_inp_Stack = nt.interface.new_socket(name='Stack', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Stack.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Stack.hide_value = True
-        _sock_inp_Alpha = nt.interface.new_socket(name='Alpha', in_out='INPUT', socket_type='NodeSocketFloat')
-        _sock_inp_Alpha.default_value = 1.0
-        _sock_inp_Alpha.min_value = 0.0
-        _sock_inp_Alpha.max_value = 1.0
-        _sock_inp_Alpha.subtype = 'FACTOR'
+        _sock_inp_Stack = nt.interface.new_socket(name='Stack', in_out='INPUT', socket_type='NodeSocketBundle')
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (328.59, -14.89)
+        Group_Output.location = (123.1, 11.54)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-341.07, 0.0)
+        Group_Input.location = (-664.45, 0.0)
 
         Group_013 = nt.nodes.new('ShaderNodeGroup')
-        Group_013.location = (-141.07, -43.58)
+        Group_013.location = (-58.39, 37.35)
         Group_013.node_tree = ensure_node_group('.lscherry.utils.separator.Combined To Shader')
-        Group_013.inputs[1].default_value = 1.0
 
-        Transparent_BSDF = nt.nodes.new('ShaderNodeBsdfTransparent')
-        Transparent_BSDF.location = (-141.07, 43.58)
-        Transparent_BSDF.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
-        Transparent_BSDF.inputs[1].default_value = 0.0
+        Separate_Stack = nt.nodes.new('ShaderNodeGroup')
+        Separate_Stack.location = (-493.99, 76.08)
+        Separate_Stack.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Stack')
 
-        Mix_Shader = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader.location = (141.07, -21.13)
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (-284.38, 63.03)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
 
-        Mix_Shader_001 = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader_001.location = (141.07, -143.98)
 
-
-        nt.links.new(Mix_Shader.outputs['Shader'], Group_Output.inputs['Shader'])
-        nt.links.new(Mix_Shader_001.outputs['Shader'], Group_Output.inputs['To AgX'])
-        nt.links.new(Group_Input.outputs['Stack'], Group_013.inputs['Combined'])
-        nt.links.new(Group_Input.outputs['Alpha'], Mix_Shader.inputs['Factor'])
-        nt.links.new(Transparent_BSDF.outputs['BSDF'], Mix_Shader.inputs[1])
-        nt.links.new(Group_013.outputs['Shader'], Mix_Shader.inputs[2])
-        nt.links.new(Group_Input.outputs['Alpha'], Mix_Shader_001.inputs['Factor'])
-        nt.links.new(Transparent_BSDF.outputs['BSDF'], Mix_Shader_001.inputs[1])
-        nt.links.new(Group_013.outputs['To AgX'], Mix_Shader_001.inputs[2])
+        nt.links.new(Group_013.outputs['Shader'], Group_Output.inputs['Shader'])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_013.inputs['Combined'])
+        nt.links.new(Group_Input.outputs['Stack'], Separate_Stack.inputs['Stack'])
+        nt.links.new(Separate_Stack.outputs['Stack'], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Stack.outputs['Alpha'], Join_Combined.inputs['Alpha'])

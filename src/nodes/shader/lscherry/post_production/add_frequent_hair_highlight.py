@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
@@ -20,7 +20,6 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Toon'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Mix High And Low Frequent'].default_value = 0.5
@@ -41,16 +40,13 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Toon = nt.interface.new_socket(name='Toon', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Toon.default_value = (0.0, 0.0, 0.0, 1.0)
         _sock_inp_Toon.hide_value = True
@@ -103,10 +99,10 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         _sock_inp_Planar_UV.dimensions = 3
 
         Separate_XYZ_001 = nt.nodes.new('ShaderNodeSeparateXYZ')
-        Separate_XYZ_001.location = (627.95, -74.31)
+        Separate_XYZ_001.location = (627.95, -70.31)
 
         Math_001 = nt.nodes.new('ShaderNodeMath')
-        Math_001.location = (852.45, -40.3)
+        Math_001.location = (852.45, -36.3)
         Math_001.operation = 'MULTIPLY'
         Math_001.use_clamp = False
         Math_001.inputs[2].default_value = 0.5
@@ -117,7 +113,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Combine_XYZ.inputs[2].default_value = 1.0
 
         Mix_001 = nt.nodes.new('ShaderNodeMix')
-        Mix_001.location = (796.01, -219.03)
+        Mix_001.location = (796.01, -211.03)
         Mix_001.data_type = 'RGBA'
         Mix_001.factor_mode = 'UNIFORM'
         Mix_001.blend_type = 'MIX'
@@ -133,7 +129,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Mix_002 = nt.nodes.new('ShaderNodeMix')
-        Mix_002.location = (1016.01, -223.05)
+        Mix_002.location = (1016.01, -215.05)
         Mix_002.data_type = 'RGBA'
         Mix_002.factor_mode = 'UNIFORM'
         Mix_002.blend_type = 'ADD'
@@ -149,11 +145,11 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Mix_002.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (3758.05, 415.54)
+        Group_Output.location = (3964.23, 434.05)
         Group_Output.is_active_output = True
 
         Mix = nt.nodes.new('ShaderNodeMix')
-        Mix.location = (576.31, -235.12)
+        Mix.location = (576.31, -227.12)
         Mix.data_type = 'RGBA'
         Mix.factor_mode = 'UNIFORM'
         Mix.blend_type = 'MIX'
@@ -175,7 +171,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Math.inputs[2].default_value = 0.5
 
         Map_Range_001 = nt.nodes.new('ShaderNodeMapRange')
-        Map_Range_001.location = (455.55, -307.61)
+        Map_Range_001.location = (455.55, -303.61)
         Map_Range_001.clamp = True
         Map_Range_001.interpolation_type = 'LINEAR'
         Map_Range_001.data_type = 'FLOAT'
@@ -190,20 +186,20 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Map_Range_001.inputs[11].default_value = (4.0, 4.0, 4.0)
 
         Math_005 = nt.nodes.new('ShaderNodeMath')
-        Math_005.location = (241.53, -546.01)
+        Math_005.location = (241.53, -542.01)
         Math_005.operation = 'ADD'
         Math_005.use_clamp = False
         Math_005.inputs[1].default_value = 0.10000000149011612
         Math_005.inputs[2].default_value = 0.5
 
         Math_004 = nt.nodes.new('ShaderNodeMath')
-        Math_004.location = (675.4, -106.41)
+        Math_004.location = (675.4, -102.41)
         Math_004.operation = 'MINIMUM'
         Math_004.use_clamp = False
         Math_004.inputs[2].default_value = 0.5
 
         Map_Range = nt.nodes.new('ShaderNodeMapRange')
-        Map_Range.location = (455.55, -40.26)
+        Map_Range.location = (455.55, -36.26)
         Map_Range.clamp = True
         Map_Range.interpolation_type = 'LINEAR'
         Map_Range.data_type = 'FLOAT'
@@ -218,24 +214,24 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Map_Range.inputs[11].default_value = (4.0, 4.0, 4.0)
 
         Math_003 = nt.nodes.new('ShaderNodeMath')
-        Math_003.location = (473.58, -522.51)
+        Math_003.location = (473.58, -518.51)
         Math_003.operation = 'SUBTRACT'
         Math_003.use_clamp = False
         Math_003.inputs[1].default_value = 0.5
         Math_003.inputs[2].default_value = 0.5
 
         Math_002 = nt.nodes.new('ShaderNodeMath')
-        Math_002.location = (717.06, -595.08)
+        Math_002.location = (717.06, -591.08)
         Math_002.operation = 'ADD'
         Math_002.use_clamp = False
         Math_002.inputs[2].default_value = 0.5
 
         Bright_Contrast = nt.nodes.new('ShaderNodeBrightContrast')
-        Bright_Contrast.location = (276.85, -512.9)
+        Bright_Contrast.location = (276.85, -508.9)
         Bright_Contrast.inputs[1].default_value = 0.0
 
         Noise_Texture_001 = nt.nodes.new('ShaderNodeTexNoise')
-        Noise_Texture_001.location = (33.44, -39.53)
+        Noise_Texture_001.location = (33.44, -35.53)
         Noise_Texture_001.noise_dimensions = '3D'
         Noise_Texture_001.noise_type = 'FBM'
         Noise_Texture_001.normalize = True
@@ -249,7 +245,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Noise_Texture_001.inputs[8].default_value = 0.0
 
         Noise_Texture = nt.nodes.new('ShaderNodeTexNoise')
-        Noise_Texture.location = (33.44, -468.78)
+        Noise_Texture.location = (33.44, -464.78)
         Noise_Texture.noise_dimensions = '2D'
         Noise_Texture.noise_type = 'FBM'
         Noise_Texture.normalize = True
@@ -263,7 +259,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Noise_Texture.inputs[8].default_value = 0.0
 
         Bright_Contrast_001 = nt.nodes.new('ShaderNodeBrightContrast')
-        Bright_Contrast_001.location = (276.85, -135.95)
+        Bright_Contrast_001.location = (276.85, -131.95)
         Bright_Contrast_001.inputs[2].default_value = 10.0
 
         Combine_XYZ_001 = nt.nodes.new('ShaderNodeCombineXYZ')
@@ -275,13 +271,13 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Group_Input.location = (-1315.74, -166.84)
 
         Group_Input_005 = nt.nodes.new('NodeGroupInput')
-        Group_Input_005.location = (340.57, -558.22)
+        Group_Input_005.location = (340.57, -550.22)
 
         Group_Input_002 = nt.nodes.new('NodeGroupInput')
-        Group_Input_002.location = (529.33, -205.12)
+        Group_Input_002.location = (529.33, -201.12)
 
         Group_Input_001 = nt.nodes.new('NodeGroupInput')
-        Group_Input_001.location = (29.8, -359.32)
+        Group_Input_001.location = (29.8, -355.32)
 
         Mapping = nt.nodes.new('ShaderNodeMapping')
         Mapping.location = (-690.16, -50.76)
@@ -292,10 +288,10 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Separate_XYZ.location = (-491.18, 24.41)
 
         Group_Input_003 = nt.nodes.new('NodeGroupInput')
-        Group_Input_003.location = (30.16, -392.89)
+        Group_Input_003.location = (30.16, -388.89)
 
         Mix_004 = nt.nodes.new('ShaderNodeMix')
-        Mix_004.location = (29.98, -39.8)
+        Mix_004.location = (29.98, -35.8)
         Mix_004.data_type = 'FLOAT'
         Mix_004.factor_mode = 'UNIFORM'
         Mix_004.blend_type = 'MIX'
@@ -311,34 +307,34 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Mix_004.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Vector_Math = nt.nodes.new('ShaderNodeVectorMath')
-        Vector_Math.location = (224.21, -298.25)
+        Vector_Math.location = (224.21, -294.25)
         Vector_Math.operation = 'MULTIPLY'
         Vector_Math.inputs[1].default_value = (0.30000001192092896, 0.30000001192092896, 0.30000001192092896)
         Vector_Math.inputs[2].default_value = (0.0, 0.0, 0.0)
         Vector_Math.inputs[3].default_value = 1.0
 
         Vector_Math_001 = nt.nodes.new('ShaderNodeVectorMath')
-        Vector_Math_001.location = (407.91, -124.18)
+        Vector_Math_001.location = (407.91, -120.18)
         Vector_Math_001.operation = 'ADD'
         Vector_Math_001.inputs[2].default_value = (0.0, 0.0, 0.0)
         Vector_Math_001.inputs[3].default_value = 1.0
 
         Vector_Transform_001 = nt.nodes.new('ShaderNodeVectorTransform')
-        Vector_Transform_001.location = (30.34, -282.35)
+        Vector_Transform_001.location = (30.34, -278.35)
         Vector_Transform_001.vector_type = 'VECTOR'
         Vector_Transform_001.convert_from = 'WORLD'
         Vector_Transform_001.convert_to = 'WORLD'
         Vector_Transform_001.inputs[0].default_value = (0.0, 0.0, 1.0)
 
         Vector_Transform = nt.nodes.new('ShaderNodeVectorTransform')
-        Vector_Transform.location = (187.34, -50.69)
+        Vector_Transform.location = (187.34, -46.69)
         Vector_Transform.vector_type = 'VECTOR'
         Vector_Transform.convert_from = 'WORLD'
         Vector_Transform.convert_to = 'CAMERA'
         Vector_Transform.inputs[0].default_value = (0.0, 0.0, 1.0)
 
         ColorRamp_001 = nt.nodes.new('ShaderNodeValToRGB')
-        ColorRamp_001.location = (29.75, -191.46)
+        ColorRamp_001.location = (29.75, -183.46)
         ColorRamp_001.width = 240.0
         _cr = ColorRamp_001.color_ramp
         _cr.color_mode = 'RGB'
@@ -352,10 +348,10 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         _e.color = (1.0, 1.0, 1.0, 1.0)
 
         Group_Input_004 = nt.nodes.new('NodeGroupInput')
-        Group_Input_004.location = (118.37, -39.92)
+        Group_Input_004.location = (50.13, -35.86)
 
         Mix_003 = nt.nodes.new('ShaderNodeMix')
-        Mix_003.location = (374.77, -243.36)
+        Mix_003.location = (374.77, -235.36)
         Mix_003.data_type = 'RGBA'
         Mix_003.factor_mode = 'UNIFORM'
         Mix_003.blend_type = 'MIX'
@@ -370,7 +366,7 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Mix_003.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         ColorRamp_002 = nt.nodes.new('ShaderNodeValToRGB')
-        ColorRamp_002.location = (30.8, -407.62)
+        ColorRamp_002.location = (30.8, -399.62)
         ColorRamp_002.width = 240.0
         _cr = ColorRamp_002.color_ramp
         _cr.color_mode = 'HSV'
@@ -405,6 +401,20 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         Group_Input_006 = nt.nodes.new('NodeGroupInput')
         Group_Input_006.location = (3166.37, 567.76)
 
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (2539.12, 593.89)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (3700.41, 451.26)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
 
         nt.links.new(Vector_Math_001.outputs['Vector'], Separate_XYZ_001.inputs['Vector'])
         nt.links.new(Separate_XYZ_001.outputs['Z'], Math_001.inputs[0])
@@ -413,8 +423,8 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         nt.links.new(Mix.outputs[2], Mix_001.inputs[0])
         nt.links.new(Group_Input_004.outputs['Color'], Mix_001.inputs[7])
         nt.links.new(Mix_001.outputs[2], Mix_002.inputs[6])
-        nt.links.new(Group_Input_004.outputs['Combined'], Mix_002.inputs[7])
-        nt.links.new(Mix_005.outputs[2], Group_Output.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_002.inputs[7])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input_005.outputs['Toon'], Mix.inputs[0])
         nt.links.new(Mix_003.outputs[2], Mix.inputs[7])
         nt.links.new(Math_002.outputs['Value'], Math.inputs[0])
@@ -453,5 +463,8 @@ class ShaderNodeCompiled_Add_Frequent_Hair_Highlight(ShaderNode):
         nt.links.new(ColorRamp_002.outputs['Color'], Mix_003.inputs[7])
         nt.links.new(Mix_004.outputs[0], ColorRamp_002.inputs['Factor'])
         nt.links.new(Group_Input_006.outputs['Fac'], Mix_005.inputs[0])
-        nt.links.new(Group_Input_004.outputs['Combined'], Mix_005.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_005.inputs[6])
         nt.links.new(Mix_002.outputs[2], Mix_005.inputs[7])
+        nt.links.new(Group_Input_004.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_005.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])

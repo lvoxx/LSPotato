@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Toon_Core(ShaderNode):
@@ -19,6 +19,7 @@ class ShaderNodeCompiled_Toon_Core(ShaderNode):
 
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
+        self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['AO Fac'].default_value = 1.0
         self.inputs['Roughness'].default_value = 0.0
         self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
@@ -33,6 +34,8 @@ class ShaderNodeCompiled_Toon_Core(ShaderNode):
 
         _sock_out_Toon = nt.interface.new_socket(name='Toon', in_out='OUTPUT', socket_type='NodeSocketColor')
         _sock_out_Toon.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
+        _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
         _sock_inp_AO_Fac = nt.interface.new_socket(name='AO Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_AO_Fac.default_value = 1.0
         _sock_inp_AO_Fac.min_value = 0.0
@@ -53,7 +56,6 @@ class ShaderNodeCompiled_Toon_Core(ShaderNode):
         Diffuse_BSDF = nt.nodes.new('ShaderNodeBsdfDiffuse')
         Diffuse_BSDF.location = (30.06, -35.81)
         Diffuse_BSDF.width = 150.0
-        Diffuse_BSDF.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
         Diffuse_BSDF.inputs[3].default_value = 0.0
 
         Shader_to_RGB = nt.nodes.new('ShaderNodeShaderToRGB')
@@ -86,6 +88,7 @@ class ShaderNodeCompiled_Toon_Core(ShaderNode):
         Ambient_Occlusion.only_local = False
         Ambient_Occlusion.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
         Ambient_Occlusion.inputs[1].default_value = 1.0
+        Ambient_Occlusion.inputs[2].default_value = (0.0, 0.0, 0.0)
 
         ColorRamp = nt.nodes.new('ShaderNodeValToRGB')
         ColorRamp.location = (209.86, -42.18)
@@ -120,14 +123,20 @@ class ShaderNodeCompiled_Toon_Core(ShaderNode):
         Group_Input = nt.nodes.new('NodeGroupInput')
         Group_Input.location = (-761.17, 37.71)
 
+        Use_Default_Normal = nt.nodes.new('ShaderNodeGroup')
+        Use_Default_Normal.location = (-571.29, -56.46)
+        Use_Default_Normal.hide = True
+        Use_Default_Normal.node_tree = ensure_node_group('.lscherry.utils.normal.Use Default Normal')
 
+
+        nt.links.new(Group_Input.outputs['Color'], Diffuse_BSDF.inputs['Color'])
         nt.links.new(Group_Input.outputs['Roughness'], Diffuse_BSDF.inputs['Roughness'])
-        nt.links.new(Group_Input.outputs['Normal'], Diffuse_BSDF.inputs['Normal'])
+        nt.links.new(Use_Default_Normal.outputs['Normal'], Diffuse_BSDF.inputs['Normal'])
         nt.links.new(Diffuse_BSDF.outputs['BSDF'], Shader_to_RGB.inputs['Shader'])
         nt.links.new(Shader_to_RGB.outputs['Color'], Mix_001.inputs[6])
         nt.links.new(Mix.outputs[2], Mix_001.inputs[7])
         nt.links.new(Mix_001.outputs[2], Group_Output.inputs['Toon'])
-        nt.links.new(Group_Input.outputs['Normal'], Ambient_Occlusion.inputs['Normal'])
         nt.links.new(Ambient_Occlusion.outputs['Color'], ColorRamp.inputs['Factor'])
         nt.links.new(Group_Input.outputs['AO Fac'], Mix.inputs[0])
         nt.links.new(ColorRamp.outputs['Color'], Mix.inputs[7])
+        nt.links.new(Group_Input.outputs['Normal'], Use_Default_Normal.inputs['Normal'])

@@ -19,8 +19,9 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
 
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
-        self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Enable Dot'].default_value = False
+        self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
+        self.inputs['Alpha'].default_value = 1.0
         self.inputs['Normal'].default_value = (0.0, 0.0, 0.0)
 
     def createNodetree(self, name):
@@ -31,13 +32,17 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
         )
         nt.color_tag = 'SHADER'
 
-        _sock_out_Shading = nt.interface.new_socket(name='Shading', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Shading.default_value = (0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0)
+        _sock_out_Stack = nt.interface.new_socket(name='Stack', in_out='OUTPUT', socket_type='NodeSocketBundle')
+        _sock_inp_Enable_Dot = nt.interface.new_socket(name='Enable Dot', in_out='INPUT', socket_type='NodeSocketBool')
+        _sock_inp_Enable_Dot.default_value = False
         _sock_inp_Pattern = nt.interface.new_socket(name='Pattern', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Pattern.default_value = (1.0, 1.0, 1.0, 1.0)
         _sock_inp_Pattern.hide_value = True
-        _sock_inp_Enable_Dot = nt.interface.new_socket(name='Enable Dot', in_out='INPUT', socket_type='NodeSocketBool')
-        _sock_inp_Enable_Dot.default_value = False
+        _sock_inp_Alpha = nt.interface.new_socket(name='Alpha', in_out='INPUT', socket_type='NodeSocketFloat')
+        _sock_inp_Alpha.default_value = 1.0
+        _sock_inp_Alpha.min_value = 0.0
+        _sock_inp_Alpha.max_value = 1.0
+        _sock_inp_Alpha.subtype = 'FACTOR'
         _sock_inp_Normal = nt.interface.new_socket(name='Normal', in_out='INPUT', socket_type='NodeSocketVector')
         _sock_inp_Normal.default_value = (0.0, 0.0, 0.0)
         _sock_inp_Normal.min_value = -10000.0
@@ -46,17 +51,18 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
         _sock_inp_Normal.dimensions = 3
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (722.86, 88.47)
+        Group_Output.location = (913.63, 84.57)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (338.76, 204.42)
+        Group_Input.location = (338.76, 223.54)
 
         Group_013 = nt.nodes.new('ShaderNodeGroup')
-        Group_013.location = (112.66, 207.96)
+        Group_013.location = (112.66, 236.23)
         Group_013.node_tree = ensure_node_group('.lscherry.core.Toon Core')
-        Group_013.inputs[0].default_value = 1.0
-        Group_013.inputs[1].default_value = 0.0
+        Group_013.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+        Group_013.inputs[1].default_value = 1.0
+        Group_013.inputs[2].default_value = 0.0
 
         Group_014 = nt.nodes.new('ShaderNodeGroup')
         Group_014.location = (112.66, 59.04)
@@ -106,6 +112,11 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
         Group_Input_002 = nt.nodes.new('NodeGroupInput')
         Group_Input_002.location = (-169.65, -136.42)
 
+        Join_Stack = nt.nodes.new('ShaderNodeGroup')
+        Join_Stack.location = (724.3, 144.77)
+        Join_Stack.node_tree = ensure_node_group('.lscherry.utils.separator.Join Stack')
+        Join_Stack.inputs[1].default_value = (0.0, 0.0, 0.0, 1.0)
+
         Group_009__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
         Group_009__Attribute_001.location = (0.0, -123.16)
         Group_009__Attribute_001.hide = True
@@ -137,7 +148,7 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
         Group_009__Attribute_005.attribute_name = 'fy'
 
 
-        nt.links.new(Mix_002.outputs[2], Group_Output.inputs['Shading'])
+        nt.links.new(Join_Stack.outputs['Stack'], Group_Output.inputs['Stack'])
         nt.links.new(Group_015.outputs['Normal'], Group_013.inputs['Normal'])
         nt.links.new(Group_015.outputs['Normal'], Group_014.inputs['Normal'])
         nt.links.new(Group_Input_002.outputs['Normal'], Group_015.inputs['Normal'])
@@ -146,4 +157,6 @@ class ShaderNodeCompiled_Stacked_Toon_Builder(ShaderNode):
         nt.links.new(Group_014.outputs['NdotL'], Mix.inputs[7])
         nt.links.new(Mix.outputs[2], Mix_002.inputs[6])
         nt.links.new(Group_Input_001.outputs['Pattern'], Mix_002.inputs[7])
+        nt.links.new(Mix_002.outputs[2], Join_Stack.inputs['Shading'])
+        nt.links.new(Group_Input.outputs['Alpha'], Join_Stack.inputs['Alpha'])
         nt.links.new(Group_009__Attribute_002.outputs['Vector'], Group_014.inputs['Light Dir'])

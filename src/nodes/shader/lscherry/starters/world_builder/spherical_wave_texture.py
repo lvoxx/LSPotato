@@ -19,7 +19,7 @@ class ShaderNodeCompiled_Spherical_Wave_Texture(ShaderNode):
 
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
-        self.inputs['Vector'].default_value = (0.0, 0.0, 0.0)
+        self.inputs['UV'].default_value = (0.0, 0.0, 0.0)
         self.inputs['Time Strength'].default_value = 0.2800000011920929
         self.inputs['Scale'].default_value = 1.0
         self.inputs['Detail'].default_value = 2.0
@@ -41,12 +41,12 @@ class ShaderNodeCompiled_Spherical_Wave_Texture(ShaderNode):
         _sock_out_Fac.default_value = 0.0
         _sock_out_Fac.min_value = -3.4028234663852886e+38
         _sock_out_Fac.max_value = 3.4028234663852886e+38
-        _sock_inp_Vector = nt.interface.new_socket(name='Vector', in_out='INPUT', socket_type='NodeSocketVector')
-        _sock_inp_Vector.default_value = (0.0, 0.0, 0.0)
-        _sock_inp_Vector.min_value = -10000.0
-        _sock_inp_Vector.max_value = 10000.0
-        _sock_inp_Vector.hide_value = True
-        _sock_inp_Vector.dimensions = 3
+        _sock_inp_UV = nt.interface.new_socket(name='UV', in_out='INPUT', socket_type='NodeSocketVector')
+        _sock_inp_UV.default_value = (0.0, 0.0, 0.0)
+        _sock_inp_UV.min_value = -10000.0
+        _sock_inp_UV.max_value = 10000.0
+        _sock_inp_UV.hide_value = True
+        _sock_inp_UV.dimensions = 3
         _sock_inp_Time_Strength = nt.interface.new_socket(name='Time Strength', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Time_Strength.default_value = 0.2800000011920929
         _sock_inp_Time_Strength.min_value = 0.0
@@ -189,6 +189,10 @@ class ShaderNodeCompiled_Spherical_Wave_Texture(ShaderNode):
         纹理坐标_001.hide = True
         纹理坐标_001.from_instancer = False
 
+        Group = nt.nodes.new('ShaderNodeGroup')
+        Group.location = (-1038.27, -184.98)
+        Group.width = 160.0
+
         Map_Range = nt.nodes.new('ShaderNodeMapRange')
         Map_Range.location = (38.95, -376.31)
         Map_Range.clamp = True
@@ -313,23 +317,6 @@ class ShaderNodeCompiled_Spherical_Wave_Texture(ShaderNode):
         Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
-        Group__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Group__Attribute.location = (-216.09, -0.97)
-        Group__Attribute.attribute_type = 'GEOMETRY'
-        Group__Attribute.attribute_name = 'time'
-
-        Group__Math = nt.nodes.new('ShaderNodeMath')
-        Group__Math.location = (63.71, -69.55)
-        Group__Math.operation = 'MULTIPLY'
-        Group__Math.use_clamp = False
-        Group__Math.inputs[2].default_value = 0.5
-
-        Group__Math_001 = nt.nodes.new('ShaderNodeMath')
-        Group__Math_001.location = (63.71, -223.38)
-        Group__Math_001.operation = 'DIVIDE'
-        Group__Math_001.use_clamp = False
-        Group__Math_001.inputs[2].default_value = 0.5
-
 
         nt.links.new(反色.outputs['Color'], Group_Output.inputs['Fac'])
         nt.links.new(Mapping.outputs['Vector'], 波浪纹理.inputs['Vector'])
@@ -366,14 +353,9 @@ class ShaderNodeCompiled_Spherical_Wave_Texture(ShaderNode):
         nt.links.new(Group_Input.outputs['Detail'], Math_002.inputs[0])
         nt.links.new(Group_Input.outputs['Distortion'], Math_003.inputs[0])
         nt.links.new(Math_003.outputs['Value'], Math_004.inputs[0])
-        nt.links.new(Group_Input.outputs['Vector'], Vector_Math.inputs[0])
+        nt.links.new(Group_Input.outputs['UV'], Vector_Math.inputs[0])
         nt.links.new(Vector_Math.outputs['Value'], Math_005.inputs[0])
         nt.links.new(Math_005.outputs['Value'], Mix.inputs[0])
         nt.links.new(纹理坐标_001.outputs['Object'], Mix.inputs[2])
-        nt.links.new(Group_Input.outputs['Vector'], Mix.inputs[4])
+        nt.links.new(Group_Input.outputs['UV'], Mix.inputs[4])
         nt.links.new(纹理坐标_001.outputs['Object'], Mix.inputs[5])
-        nt.links.new(Group__Math.outputs['Value'], 波浪纹理.inputs['Phase Offset'])
-        nt.links.new(Group__Attribute.outputs['Factor'], Group__Math.inputs[0])
-        nt.links.new(Math_001.outputs['Value'], Group__Math.inputs[1])
-        nt.links.new(Group__Attribute.outputs['Factor'], Group__Math_001.inputs[0])
-        nt.links.new(Math_001.outputs['Value'], Group__Math_001.inputs[1])

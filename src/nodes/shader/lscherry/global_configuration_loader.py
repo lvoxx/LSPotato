@@ -49,7 +49,7 @@ class ShaderNodeCompiled_Global_Configuration_Loader(ShaderNode):
         Attribute_004.attribute_name = 'valEnh'
 
         Attribute_005 = nt.nodes.new('ShaderNodeAttribute')
-        Attribute_005.location = (-258.41, -292.87)
+        Attribute_005.location = (-258.41, -301.29)
         Attribute_005.label = 'World Color'
         Attribute_005.hide = True
         Attribute_005.attribute_type = 'GEOMETRY'

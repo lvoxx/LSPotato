@@ -183,17 +183,17 @@ class ShaderNodeCompiled_WuWa__Face_Ramp_Builder(ShaderNode):
         Math_003.inputs[2].default_value = 0.5
 
         Group__Group_004 = nt.nodes.new('ShaderNodeGroup')
-        Group__Group_004.location = (275.03, 266.26)
+        Group__Group_004.location = (275.03, 354.1)
         Group__Group_004.hide = True
         Group__Group_004.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Group__Group_003 = nt.nodes.new('ShaderNodeGroup')
-        Group__Group_003.location = (278.46, 34.25)
+        Group__Group_003.location = (278.46, 131.85)
         Group__Group_003.hide = True
         Group__Group_003.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
 
         Group__Vector_Math_002 = nt.nodes.new('ShaderNodeVectorMath')
-        Group__Vector_Math_002.location = (275.03, 231.08)
+        Group__Vector_Math_002.location = (275.03, 318.92)
         Group__Vector_Math_002.hide = True
         Group__Vector_Math_002.operation = 'NORMALIZE'
         Group__Vector_Math_002.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -201,7 +201,7 @@ class ShaderNodeCompiled_WuWa__Face_Ramp_Builder(ShaderNode):
         Group__Vector_Math_002.inputs[3].default_value = 1.0
 
         Group__Vector_Math_001 = nt.nodes.new('ShaderNodeVectorMath')
-        Group__Vector_Math_001.location = (278.46, -3.05)
+        Group__Vector_Math_001.location = (278.46, 94.55)
         Group__Vector_Math_001.hide = True
         Group__Vector_Math_001.operation = 'NORMALIZE'
         Group__Vector_Math_001.inputs[1].default_value = (0.0, 0.0, 0.0)
@@ -209,26 +209,49 @@ class ShaderNodeCompiled_WuWa__Face_Ramp_Builder(ShaderNode):
         Group__Vector_Math_001.inputs[3].default_value = 1.0
 
         Group__Attribute_001 = nt.nodes.new('ShaderNodeAttribute')
-        Group__Attribute_001.location = (275.03, 382.69)
+        Group__Attribute_001.location = (275.03, 385.69)
+        Group__Attribute_001.hide = True
         Group__Attribute_001.attribute_type = 'GEOMETRY'
         Group__Attribute_001.attribute_name = 'fx'
 
         Group__Attribute = nt.nodes.new('ShaderNodeAttribute')
-        Group__Attribute.location = (278.46, 153.46)
+        Group__Attribute.location = (278.46, 166.21)
+        Group__Attribute.hide = True
         Group__Attribute.attribute_type = 'GEOMETRY'
         Group__Attribute.attribute_name = 'fy'
 
         Group__Combine_XYZ_002 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Group__Combine_XYZ_002.location = (275.65, -242.83)
+        Group__Combine_XYZ_002.location = (275.65, -285.31)
+        Group__Combine_XYZ_002.hide = True
         Group__Combine_XYZ_002.inputs[0].default_value = 1.0
         Group__Combine_XYZ_002.inputs[1].default_value = 0.0
         Group__Combine_XYZ_002.inputs[2].default_value = 0.0
 
         Group__Combine_XYZ_003 = nt.nodes.new('ShaderNodeCombineXYZ')
-        Group__Combine_XYZ_003.location = (275.65, -108.7)
+        Group__Combine_XYZ_003.location = (275.65, -241.9)
+        Group__Combine_XYZ_003.hide = True
         Group__Combine_XYZ_003.inputs[0].default_value = -1.0
         Group__Combine_XYZ_003.inputs[1].default_value = 0.0
         Group__Combine_XYZ_003.inputs[2].default_value = 0.0
+
+        Group__Group_005 = nt.nodes.new('ShaderNodeGroup')
+        Group__Group_005.location = (278.46, -60.42)
+        Group__Group_005.hide = True
+        Group__Group_005.node_tree = ensure_node_group('.lscherry.utils.separator.To Oxy')
+
+        Group__Vector_Math_003 = nt.nodes.new('ShaderNodeVectorMath')
+        Group__Vector_Math_003.location = (278.46, -97.72)
+        Group__Vector_Math_003.hide = True
+        Group__Vector_Math_003.operation = 'NORMALIZE'
+        Group__Vector_Math_003.inputs[1].default_value = (0.0, 0.0, 0.0)
+        Group__Vector_Math_003.inputs[2].default_value = (0.0, 0.0, 0.0)
+        Group__Vector_Math_003.inputs[3].default_value = 1.0
+
+        Group__Attribute_002 = nt.nodes.new('ShaderNodeAttribute')
+        Group__Attribute_002.location = (278.46, -23.7)
+        Group__Attribute_002.hide = True
+        Group__Attribute_002.attribute_type = 'GEOMETRY'
+        Group__Attribute_002.attribute_name = 'fz'
 
 
         nt.links.new(Map_Range.outputs['Result'], Group_Output.inputs['Face Value'])
@@ -257,3 +280,5 @@ class ShaderNodeCompiled_WuWa__Face_Ramp_Builder(ShaderNode):
         nt.links.new(Group__Attribute.outputs['Vector'], Group__Group_003.inputs['Oxyz'])
         nt.links.new(Group__Group_004.outputs['Oxy'], Group__Vector_Math_002.inputs[0])
         nt.links.new(Group__Group_003.outputs['Oxy'], Group__Vector_Math_001.inputs[0])
+        nt.links.new(Group__Attribute_002.outputs['Vector'], Group__Group_005.inputs['Oxyz'])
+        nt.links.new(Group__Group_005.outputs['Oxy'], Group__Vector_Math_003.inputs[0])

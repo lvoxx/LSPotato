@@ -4,7 +4,6 @@
 
 
 from . import bnodes
-from . import composition
 from . import normal
 from . import procedural
 from . import ramp-style

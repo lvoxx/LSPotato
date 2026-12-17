@@ -19,9 +19,7 @@ class ShaderNodeCompiled_Stack_Next_Toon(ShaderNode):
 
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
-        self.inputs['Shading'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Color'].default_value = (1.0, 0.0, 0.002265453338623047, 1.0)
-        self.inputs['Stack'].default_value = (0.0, 1.0, 0.018648559227585793, 1.0)
         self.inputs['Size'].default_value = 1.0
         self.inputs['Smooth'].default_value = 0.05000000074505806
 
@@ -33,17 +31,10 @@ class ShaderNodeCompiled_Stack_Next_Toon(ShaderNode):
         )
         nt.color_tag = 'SHADER'
 
-        _sock_out_Shading = nt.interface.new_socket(name='Shading', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Shading.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_out_Stack = nt.interface.new_socket(name='Stack', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Stack.default_value = (0.0, 0.0, 0.0, 0.0)
-        _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Shading.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Shading.hide_value = True
+        _sock_out_Stack = nt.interface.new_socket(name='Stack', in_out='OUTPUT', socket_type='NodeSocketBundle')
+        _sock_inp_Stack = nt.interface.new_socket(name='Stack', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Color.default_value = (1.0, 0.0, 0.002265453338623047, 1.0)
-        _sock_inp_Stack = nt.interface.new_socket(name='Stack', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Stack.default_value = (0.0, 1.0, 0.018648559227585793, 1.0)
         _sock_inp_Size = nt.interface.new_socket(name='Size', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Size.default_value = 1.0
         _sock_inp_Size.min_value = 0.20000000298023224
@@ -56,18 +47,17 @@ class ShaderNodeCompiled_Stack_Next_Toon(ShaderNode):
         _sock_inp_Smooth.subtype = 'FACTOR'
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (933.21, 41.07)
+        Group_Output.location = (1074.16, 70.19)
         Group_Output.is_active_output = True
 
         Group_Input = nt.nodes.new('NodeGroupInput')
-        Group_Input.location = (-276.07, -12.88)
+        Group_Input.location = (-460.47, -12.88)
 
         Group_015 = nt.nodes.new('ShaderNodeGroup')
-        Group_015.location = (-86.65, 69.93)
+        Group_015.location = (-34.15, 69.93)
         Group_015.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
-        Group_015.inputs[0].default_value = False
-        Group_015.inputs[2].default_value = 0.0
-        Group_015.inputs[3].default_value = (0.0, 0.0, 0.0)
+        Group_015.inputs[1].default_value = 1
+        Group_015.inputs[2].default_value = False
         Group_015.inputs[6].default_value = 0.0
         Group_015.inputs[7].default_value = 0.0
 
@@ -88,7 +78,7 @@ class ShaderNodeCompiled_Stack_Next_Toon(ShaderNode):
         Mix_004.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Mix_005 = nt.nodes.new('ShaderNodeMix')
-        Mix_005.location = (274.88, 47.69)
+        Mix_005.location = (360.68, -74.07)
         Mix_005.label = 'Add Shadow Color'
         Mix_005.hide = True
         Mix_005.data_type = 'RGBA'
@@ -106,19 +96,27 @@ class ShaderNodeCompiled_Stack_Next_Toon(ShaderNode):
         Mix_005.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Input_001 = nt.nodes.new('NodeGroupInput')
-        Group_Input_001.location = (72.07, -114.38)
+        Group_Input_001.location = (119.45, -114.38)
 
-        Group_Input_002 = nt.nodes.new('NodeGroupInput')
-        Group_Input_002.location = (142.77, -229.25)
+        Separate_Stack = nt.nodes.new('ShaderNodeGroup')
+        Separate_Stack.location = (-269.76, 231.0)
+        Separate_Stack.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Stack')
+
+        Join_Stack = nt.nodes.new('ShaderNodeGroup')
+        Join_Stack.location = (913.91, 62.47)
+        Join_Stack.node_tree = ensure_node_group('.lscherry.utils.separator.Join Stack')
 
 
-        nt.links.new(Group_Input.outputs['Shading'], Group_Output.inputs['Shading'])
-        nt.links.new(Mix_004.outputs[2], Group_Output.inputs['Stack'])
-        nt.links.new(Group_Input.outputs['Shading'], Group_015.inputs['Shading'])
+        nt.links.new(Join_Stack.outputs['Stack'], Group_Output.inputs['Stack'])
+        nt.links.new(Separate_Stack.outputs['Shading'], Group_015.inputs['Shading'])
         nt.links.new(Group_Input.outputs['Size'], Group_015.inputs['Size'])
         nt.links.new(Group_Input.outputs['Smooth'], Group_015.inputs['Smooth'])
         nt.links.new(Group_015.outputs['Shading'], Mix_004.inputs[0])
-        nt.links.new(Group_Input_002.outputs['Stack'], Mix_004.inputs[6])
+        nt.links.new(Separate_Stack.outputs['Stack'], Mix_004.inputs[6])
         nt.links.new(Mix_005.outputs[2], Mix_004.inputs[7])
         nt.links.new(Group_015.outputs['Shading'], Mix_005.inputs[6])
         nt.links.new(Group_Input_001.outputs['Color'], Mix_005.inputs[7])
+        nt.links.new(Group_Input.outputs['Stack'], Separate_Stack.inputs['Stack'])
+        nt.links.new(Separate_Stack.outputs['Shading'], Join_Stack.inputs['Shading'])
+        nt.links.new(Mix_004.outputs[2], Join_Stack.inputs['Stack'])
+        nt.links.new(Separate_Stack.outputs['Alpha'], Join_Stack.inputs['Alpha'])

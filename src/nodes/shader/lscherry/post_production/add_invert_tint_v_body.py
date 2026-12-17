@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
@@ -20,7 +20,6 @@ class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 0.0
-        self.inputs['Combine'].default_value = (0.0, 0.0, 0.0, 1.0)
         self.inputs['Shading'].default_value = 1.0
         self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Low Color'].default_value = (1.0, 0.7686304450035095, 0.7463362216949463, 1.0)
@@ -36,16 +35,13 @@ class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 0.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combine = nt.interface.new_socket(name='Combine', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combine.default_value = (0.0, 0.0, 0.0, 1.0)
-        _sock_inp_Combine.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Shading.default_value = 1.0
         _sock_inp_Shading.min_value = 0.0
@@ -83,7 +79,7 @@ class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
         Mix_003.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (1970.77, 834.96)
+        Group_Output.location = (2129.62, 805.52)
         Group_Output.is_active_output = True
 
         Mix_005 = nt.nodes.new('ShaderNodeMix')
@@ -291,11 +287,25 @@ class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
         Group_Input_005 = nt.nodes.new('NodeGroupInput')
         Group_Input_005.location = (-1100.96, -53.73)
 
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (1936.44, 802.82)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (1375.36, 490.0)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
 
         nt.links.new(Group_Input_003.outputs['Pattern'], Mix_003.inputs[0])
         nt.links.new(ColorRamp_001.outputs['Color'], Mix_003.inputs[6])
         nt.links.new(Group_Input_003.outputs['Mid Color'], Mix_003.inputs[7])
-        nt.links.new(Mix_006.outputs[2], Group_Output.inputs['Combined'])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input_004.outputs['Pattern'], Mix_005.inputs[0])
         nt.links.new(Mix.outputs[2], Mix_005.inputs[6])
         nt.links.new(Group_Input_004.outputs['High Color'], Mix_005.inputs[7])
@@ -321,8 +331,11 @@ class ShaderNodeCompiled_Add_Invert_Tint_V_Body(ShaderNode):
         nt.links.new(Invert_002.outputs['Color'], ColorRamp_002.inputs['Factor'])
         nt.links.new(Math_001.outputs['Value'], Mix_006.inputs[0])
         nt.links.new(Mix_002.outputs[2], Mix_006.inputs[2])
-        nt.links.new(Group_Input_001.outputs['Combine'], Mix_006.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_006.inputs[6])
         nt.links.new(Mix_002.outputs[2], Mix_006.inputs[7])
         nt.links.new(Group_Input_001.outputs['Shading'], Mix_007.inputs[0])
         nt.links.new(Group_Input_001.outputs['Fac'], Mix_007.inputs[3])
         nt.links.new(Mix_007.outputs[0], Math_001.inputs[0])
+        nt.links.new(Mix_006.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])
+        nt.links.new(Group_Input_001.outputs['Combined'], Separate_Combined.inputs['Combined'])

@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Add_Highlight(ShaderNode):
@@ -20,10 +20,8 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.5, 0.5, 0.5, 1.0)
         self.inputs['Shading'].default_value = 1.0
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
-        self.inputs['Pattern'].default_value = (1.0, 1.0, 1.0, 1.0)
 
     def createNodetree(self, name):
         # Use bl_label as a stable, class-level key so all instances share
@@ -33,16 +31,13 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.5, 0.5, 0.5, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_Shading = nt.interface.new_socket(name='Shading', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Shading.default_value = 1.0
         _sock_inp_Shading.min_value = 0.0
@@ -50,9 +45,6 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         _sock_inp_Shading.hide_value = True
         _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
         _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_Pattern = nt.interface.new_socket(name='Pattern', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Pattern.default_value = (1.0, 1.0, 1.0, 1.0)
-        _sock_inp_Pattern.hide_value = True
 
         Mix_001 = nt.nodes.new('ShaderNodeMix')
         Mix_001.location = (30.17, -36.2)
@@ -60,7 +52,7 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         Mix_001.factor_mode = 'UNIFORM'
         Mix_001.blend_type = 'ADD'
         Mix_001.clamp_factor = True
-        Mix_001.clamp_result = False
+        Mix_001.clamp_result = True
         Mix_001.inputs[1].default_value = (0.5, 0.5, 0.5)
         Mix_001.inputs[2].default_value = 0.0
         Mix_001.inputs[3].default_value = 0.0
@@ -70,11 +62,11 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (639.42, 141.67)
+        Group_Output.location = (877.87, 306.87)
         Group_Output.is_active_output = True
 
         Mix_002 = nt.nodes.new('ShaderNodeMix')
-        Mix_002.location = (29.82, -36.18)
+        Mix_002.location = (30.1, -36.09)
         Mix_002.data_type = 'RGBA'
         Mix_002.factor_mode = 'UNIFORM'
         Mix_002.blend_type = 'MULTIPLY'
@@ -88,22 +80,6 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         Mix_002.inputs[5].default_value = (0.0, 0.0, 0.0)
         Mix_002.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_002.inputs[9].default_value = (0.0, 0.0, 0.0)
-
-        Mix = nt.nodes.new('ShaderNodeMix')
-        Mix.location = (29.51, -35.77)
-        Mix.data_type = 'RGBA'
-        Mix.factor_mode = 'UNIFORM'
-        Mix.blend_type = 'MULTIPLY'
-        Mix.clamp_factor = True
-        Mix.clamp_result = False
-        Mix.inputs[0].default_value = 1.0
-        Mix.inputs[1].default_value = (0.5, 0.5, 0.5)
-        Mix.inputs[2].default_value = 0.0
-        Mix.inputs[3].default_value = 0.0
-        Mix.inputs[4].default_value = (0.0, 0.0, 0.0)
-        Mix.inputs[5].default_value = (0.0, 0.0, 0.0)
-        Mix.inputs[8].default_value = (0.0, 0.0, 0.0)
-        Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Group_Input = nt.nodes.new('NodeGroupInput')
         Group_Input.location = (-577.09, 16.47)
@@ -123,15 +99,39 @@ class ShaderNodeCompiled_Add_Highlight(ShaderNode):
         Mix_003.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_003.inputs[9].default_value = (0.0, 0.0, 0.0)
 
+        Math = nt.nodes.new('ShaderNodeMath')
+        Math.location = (70.43, 13.49)
+        Math.hide = True
+        Math.operation = 'MULTIPLY'
+        Math.use_clamp = False
+        Math.inputs[2].default_value = 0.5
 
-        nt.links.new(Group_Input.outputs['Shading'], Mix_001.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_001.inputs[6])
-        nt.links.new(Mix.outputs[2], Mix_001.inputs[7])
-        nt.links.new(Mix_003.outputs[2], Group_Output.inputs['Combined'])
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (-385.35, 141.88)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
+
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (691.93, 337.08)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+
+        nt.links.new(Math.outputs['Value'], Mix_001.inputs[0])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_001.inputs[6])
+        nt.links.new(Mix_002.outputs[2], Mix_001.inputs[7])
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['Shading'], Mix_002.inputs[6])
         nt.links.new(Group_Input.outputs['Color'], Mix_002.inputs[7])
-        nt.links.new(Mix_002.outputs[2], Mix.inputs[6])
-        nt.links.new(Group_Input.outputs['Pattern'], Mix.inputs[7])
         nt.links.new(Group_Input.outputs['Fac'], Mix_003.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_003.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_003.inputs[6])
         nt.links.new(Mix_001.outputs[2], Mix_003.inputs[7])
+        nt.links.new(Group_Input.outputs['Shading'], Math.inputs[0])
+        nt.links.new(Group_Input.outputs['Fac'], Math.inputs[1])
+        nt.links.new(Group_Input.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_003.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])

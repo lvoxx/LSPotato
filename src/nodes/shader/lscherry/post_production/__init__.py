@@ -7,7 +7,6 @@ from .add_core_specular import *
 from .add_dot_specular import *
 from .add_frequent_hair_highlight import *
 from .add_highlight import *
-from .add_hightlight_from_lightmap import *
 from .add_hightlight_from_spheremap import *
 from .add_invert_tint_v_body import *
 from .add_matcap import *

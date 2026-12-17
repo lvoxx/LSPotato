@@ -84,14 +84,15 @@ class ShaderNodeCompiled_GI__Body_Color_From_Lightmap(ShaderNode):
 
         Group_001 = nt.nodes.new('ShaderNodeGroup')
         Group_001.location = (0.0, 0.0)
-        Group_001.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From LightMap')
+        Group_001.node_tree = ensure_node_group('.lscherry.utils.separator.Set Color From Id Map')
+        Group_001.inputs[11].default_value = 0.6200000047683716
 
         Group_Input = nt.nodes.new('NodeGroupInput')
         Group_Input.location = (-200.0, -54.31)
 
 
         nt.links.new(Group_001.outputs['Color Map'], Group_Output.inputs['Color Map'])
-        nt.links.new(Group_Input.outputs['Lighmap Alpha'], Group_001.inputs['Lighmap Alpha'])
+        nt.links.new(Group_Input.outputs['Lighmap Alpha'], Group_001.inputs['Id Map'])
         nt.links.new(Group_Input.outputs['Map 0'], Group_001.inputs['Map 0'])
         nt.links.new(Group_Input.outputs['Map 1'], Group_001.inputs['Map 1'])
         nt.links.new(Group_Input.outputs['Map 2'], Group_001.inputs['Map 2'])

@@ -5,7 +5,7 @@
 
 import bpy  # type: ignore
 from mathutils import Color, Euler, Matrix, Quaternion, Vector  # type: ignore
-from ....node import ShaderNode
+from ....node import ShaderNode, ensure_node_group
 
 
 class ShaderNodeCompiled_Add_HightLight_From_SphereMap(ShaderNode):
@@ -20,7 +20,6 @@ class ShaderNodeCompiled_Add_HightLight_From_SphereMap(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Fac'].default_value = 1.0
-        self.inputs['Combined'].default_value = (0.5, 0.5, 0.5, 1.0)
         self.inputs['SphereMap'].default_value = 0.0
         self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
 
@@ -32,19 +31,13 @@ class ShaderNodeCompiled_Add_HightLight_From_SphereMap(ShaderNode):
         )
         nt.color_tag = 'COLOR'
 
-        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Combined.default_value = (0.0, 0.0, 0.0, 0.0)
-        _sock_out_Combined.hide_value = True
-        _sock_out_Result = nt.interface.new_socket(name='Result', in_out='OUTPUT', socket_type='NodeSocketColor')
-        _sock_out_Result.default_value = (0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0)
+        _sock_out_Combined = nt.interface.new_socket(name='Combined', in_out='OUTPUT', socket_type='NodeSocketBundle')
         _sock_inp_Fac = nt.interface.new_socket(name='Fac', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Fac.default_value = 1.0
         _sock_inp_Fac.min_value = 0.0
         _sock_inp_Fac.max_value = 1.0
         _sock_inp_Fac.subtype = 'FACTOR'
-        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketColor')
-        _sock_inp_Combined.default_value = (0.5, 0.5, 0.5, 1.0)
-        _sock_inp_Combined.hide_value = True
+        _sock_inp_Combined = nt.interface.new_socket(name='Combined', in_out='INPUT', socket_type='NodeSocketBundle')
         _sock_inp_SphereMap = nt.interface.new_socket(name='SphereMap', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_SphereMap.default_value = 0.0
         _sock_inp_SphereMap.min_value = -3.4028234663852886e+38
@@ -54,7 +47,7 @@ class ShaderNodeCompiled_Add_HightLight_From_SphereMap(ShaderNode):
         _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (502.99, 148.21)
+        Group_Output.location = (588.63, 176.78)
         Group_Output.is_active_output = True
 
         Mix = nt.nodes.new('ShaderNodeMix')
@@ -90,12 +83,28 @@ class ShaderNodeCompiled_Add_HightLight_From_SphereMap(ShaderNode):
         Mix_001.inputs[8].default_value = (0.0, 0.0, 0.0)
         Mix_001.inputs[9].default_value = (0.0, 0.0, 0.0)
 
+        Separate_Combined = nt.nodes.new('ShaderNodeGroup')
+        Separate_Combined.location = (-273.49, -220.25)
+        Separate_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Separate Combined')
 
-        nt.links.new(Mix.outputs[2], Group_Output.inputs['Combined'])
-        nt.links.new(Mix_001.outputs[2], Group_Output.inputs['Result'])
+        Join_Combined = nt.nodes.new('ShaderNodeGroup')
+        Join_Combined.location = (403.21, 123.87)
+        Join_Combined.node_tree = ensure_node_group('.lscherry.utils.separator.Join Combined')
+        Join_Combined.inputs[2].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[3].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[4].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[5].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[6].default_value = (0.0, 0.0, 0.0, 1.0)
+        Join_Combined.inputs[7].default_value = (0.0, 0.0, 0.0, 1.0)
+
+
+        nt.links.new(Join_Combined.outputs['Combined'], Group_Output.inputs['Combined'])
         nt.links.new(Group_Input.outputs['SphereMap'], Mix.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix.inputs[6])
         nt.links.new(Group_Input.outputs['Color'], Mix.inputs[7])
         nt.links.new(Group_Input.outputs['Fac'], Mix_001.inputs[0])
-        nt.links.new(Group_Input.outputs['Combined'], Mix_001.inputs[6])
+        nt.links.new(Separate_Combined.outputs['Combined'], Mix_001.inputs[6])
         nt.links.new(Mix.outputs[2], Mix_001.inputs[7])
+        nt.links.new(Group_Input.outputs['Combined'], Separate_Combined.inputs['Combined'])
+        nt.links.new(Mix_001.outputs[2], Join_Combined.inputs['Combined'])
+        nt.links.new(Separate_Combined.outputs['Alpha'], Join_Combined.inputs['Alpha'])

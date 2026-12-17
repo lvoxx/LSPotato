@@ -29,7 +29,7 @@ class ShaderNodeCompiled_Use_Override(ShaderNode):
         nt = self.node_tree = bpy.data.node_groups.new(
             self._PREFIX + self.bl_label, 'ShaderNodeTree'
         )
-        nt.color_tag = 'CONVERTER'
+        nt.color_tag = 'COLOR'
 
         _sock_out_Color = nt.interface.new_socket(name='Color', in_out='OUTPUT', socket_type='NodeSocketColor')
         _sock_out_Color.default_value = (0.0, 0.0, 0.0, 0.0)

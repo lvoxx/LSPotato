@@ -20,6 +20,8 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
     def init(self, context):
         self.getNodetree(self.name + '_node_tree')
         self.inputs['Use Dot'].default_value = False
+        self.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+        self.inputs['Tint'].default_value = (1.0, 1.0, 1.0, 1.0)
         self.inputs['Roughness'].default_value = 0.3919999897480011
         self.inputs['Scale'].default_value = 4.010000228881836
         self.inputs['Distortion'].default_value = 1.0
@@ -39,6 +41,10 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         _sock_out_Ramp.default_value = (0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0)
         _sock_inp_Use_Dot = nt.interface.new_socket(name='Use Dot', in_out='INPUT', socket_type='NodeSocketBool')
         _sock_inp_Use_Dot.default_value = False
+        _sock_inp_Color = nt.interface.new_socket(name='Color', in_out='INPUT', socket_type='NodeSocketColor')
+        _sock_inp_Color.default_value = (1.0, 1.0, 1.0, 1.0)
+        _sock_inp_Tint = nt.interface.new_socket(name='Tint', in_out='INPUT', socket_type='NodeSocketColor')
+        _sock_inp_Tint.default_value = (1.0, 1.0, 1.0, 1.0)
         _sock_inp_Roughness = nt.interface.new_socket(name='Roughness', in_out='INPUT', socket_type='NodeSocketFloat')
         _sock_inp_Roughness.default_value = 0.3919999897480011
         _sock_inp_Roughness.min_value = 0.0
@@ -72,29 +78,25 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         Group_Input.location = (-142.33, -450.59)
 
         Texture_Coordinate = nt.nodes.new('ShaderNodeTexCoord')
-        Texture_Coordinate.location = (-59.06, -107.3)
+        Texture_Coordinate.location = (-285.99, -107.3)
         Texture_Coordinate.hide = True
         Texture_Coordinate.from_instancer = False
 
         Vector_Transform = nt.nodes.new('ShaderNodeVectorTransform')
-        Vector_Transform.location = (-58.85, -139.39)
+        Vector_Transform.location = (-285.77, -139.39)
         Vector_Transform.hide = True
         Vector_Transform.vector_type = 'NORMAL'
         Vector_Transform.convert_from = 'OBJECT'
         Vector_Transform.convert_to = 'CAMERA'
 
         Magic_Texture = nt.nodes.new('ShaderNodeTexMagic')
-        Magic_Texture.location = (128.22, -97.24)
+        Magic_Texture.location = (-98.7, -97.24)
         Magic_Texture.turbulence_depth = 2
 
         Brightness_Contrast = nt.nodes.new('ShaderNodeBrightContrast')
-        Brightness_Contrast.location = (315.77, -107.52)
+        Brightness_Contrast.location = (88.85, -107.52)
         Brightness_Contrast.inputs[1].default_value = 0.0
         Brightness_Contrast.inputs[2].default_value = 2.0
-
-        RGB = nt.nodes.new('ShaderNodeRGB')
-        RGB.location = (311.6, 87.26)
-        RGB.outputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
 
         Mix = nt.nodes.new('ShaderNodeMix')
         Mix.location = (505.54, 27.77)
@@ -168,7 +170,7 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         Group_Input_001.location = (985.38, 183.81)
 
         Group_Input_002 = nt.nodes.new('NodeGroupInput')
-        Group_Input_002.location = (508.84, 115.43)
+        Group_Input_002.location = (69.05, 166.76)
 
         Math = nt.nodes.new('ShaderNodeMath')
         Math.location = (67.48, -414.91)
@@ -205,7 +207,7 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         Normal_Map.inputs[1].default_value = (0.5, 0.5, 1.0, 1.0)
 
         Group_Input_003 = nt.nodes.new('NodeGroupInput')
-        Group_Input_003.location = (-58.79, -204.25)
+        Group_Input_003.location = (-285.71, -204.25)
 
         Mix_Shader = nt.nodes.new('ShaderNodeMixShader')
         Mix_Shader.location = (1184.1, -86.28)
@@ -219,6 +221,22 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         Group_Input_004 = nt.nodes.new('NodeGroupInput')
         Group_Input_004.location = (1179.52, 209.03)
 
+        Mix_004 = nt.nodes.new('ShaderNodeMix')
+        Mix_004.location = (279.9, 27.77)
+        Mix_004.data_type = 'RGBA'
+        Mix_004.factor_mode = 'UNIFORM'
+        Mix_004.blend_type = 'MULTIPLY'
+        Mix_004.clamp_factor = True
+        Mix_004.clamp_result = False
+        Mix_004.inputs[0].default_value = 1.0
+        Mix_004.inputs[1].default_value = (0.5, 0.5, 0.5)
+        Mix_004.inputs[2].default_value = 0.0
+        Mix_004.inputs[3].default_value = 0.0
+        Mix_004.inputs[4].default_value = (0.0, 0.0, 0.0)
+        Mix_004.inputs[5].default_value = (0.0, 0.0, 0.0)
+        Mix_004.inputs[8].default_value = (0.0, 0.0, 0.0)
+        Mix_004.inputs[9].default_value = (0.0, 0.0, 0.0)
+
 
         nt.links.new(Mix_Shader.outputs['Shader'], Group_Output.inputs['Shader'])
         nt.links.new(Math_001.outputs['Value'], Group_Output.inputs['Ramp'])
@@ -227,8 +245,8 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         nt.links.new(Group_Input_003.outputs['Scale'], Magic_Texture.inputs['Scale'])
         nt.links.new(Group_Input_003.outputs['Distortion'], Magic_Texture.inputs['Distortion'])
         nt.links.new(Magic_Texture.outputs['Factor'], Brightness_Contrast.inputs['Color'])
-        nt.links.new(RGB.outputs['Color'], Mix.inputs[6])
-        nt.links.new(Brightness_Contrast.outputs['Color'], Mix.inputs[7])
+        nt.links.new(Group_Input_002.outputs['Color'], Mix.inputs[6])
+        nt.links.new(Mix_004.outputs[2], Mix.inputs[7])
         nt.links.new(Mix.outputs[2], Glossy_BSDF.inputs['Color'])
         nt.links.new(Group_Input_002.outputs['Roughness'], Glossy_BSDF.inputs['Roughness'])
         nt.links.new(Group_Input_002.outputs['Normal'], Glossy_BSDF.inputs['Normal'])
@@ -249,3 +267,5 @@ class ShaderNodeCompiled_AVR__Metal_Ramp(ShaderNode):
         nt.links.new(Mix_002.outputs[2], Mix_Shader.inputs[2])
         nt.links.new(Mix_001.outputs[2], Math_001.inputs[0])
         nt.links.new(Group_Input_004.outputs['Value Enhance'], Math_001.inputs[1])
+        nt.links.new(Brightness_Contrast.outputs['Color'], Mix_004.inputs[6])
+        nt.links.new(Group_Input_002.outputs['Tint'], Mix_004.inputs[7])

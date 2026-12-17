@@ -43,53 +43,39 @@ class ShaderNodeCompiled_Add_Outline(ShaderNode):
         Group_Input.location = (-242.53, -25.52)
 
         Group_Output = nt.nodes.new('NodeGroupOutput')
-        Group_Output.location = (931.6, 1.07)
+        Group_Output.location = (1110.56, 51.59)
         Group_Output.is_active_output = True
 
         Emission = nt.nodes.new('ShaderNodeEmission')
-        Emission.location = (8.62, 0.0)
+        Emission.location = (151.09, 31.16)
         Emission.inputs[1].default_value = 1.0
         Emission.inputs[2].default_value = 0.0
 
-        Mix_Shader = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader.location = (220.51, 64.12)
-
-        Transparent_BSDF = nt.nodes.new('ShaderNodeBsdfTransparent')
-        Transparent_BSDF.location = (8.62, 84.4)
-        Transparent_BSDF.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
-        Transparent_BSDF.inputs[1].default_value = 0.0
-
         Geometry = nt.nodes.new('ShaderNodeNewGeometry')
-        Geometry.location = (8.62, 151.64)
+        Geometry.location = (150.04, 93.02)
 
         Mix_Shader_001 = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader_001.location = (571.77, 64.12)
+        Mix_Shader_001.location = (337.11, 67.71)
 
         Transparent_BSDF_001 = nt.nodes.new('ShaderNodeBsdfTransparent')
-        Transparent_BSDF_001.location = (220.51, -81.98)
+        Transparent_BSDF_001.location = (153.47, -78.38)
         Transparent_BSDF_001.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
         Transparent_BSDF_001.inputs[1].default_value = 0.0
 
-        Light_Path = nt.nodes.new('ShaderNodeLightPath')
-        Light_Path.location = (220.51, 138.99)
-
         Mix_Shader_002 = nt.nodes.new('ShaderNodeMixShader')
-        Mix_Shader_002.location = (752.0, 64.12)
+        Mix_Shader_002.location = (830.92, 67.71)
 
         Transparent_BSDF_002 = nt.nodes.new('ShaderNodeBsdfTransparent')
-        Transparent_BSDF_002.location = (564.65, -81.98)
+        Transparent_BSDF_002.location = (338.8, -78.38)
         Transparent_BSDF_002.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
         Transparent_BSDF_002.inputs[1].default_value = 0.0
 
 
         nt.links.new(Mix_Shader_002.outputs['Shader'], Group_Output.inputs['Outline'])
         nt.links.new(Group_Input.outputs['Outline Color'], Emission.inputs['Color'])
-        nt.links.new(Geometry.outputs['Backfacing'], Mix_Shader.inputs['Factor'])
-        nt.links.new(Emission.outputs['Emission'], Mix_Shader.inputs[1])
-        nt.links.new(Transparent_BSDF.outputs['BSDF'], Mix_Shader.inputs[2])
-        nt.links.new(Light_Path.outputs['Is Camera Ray'], Mix_Shader_001.inputs['Factor'])
-        nt.links.new(Transparent_BSDF_001.outputs['BSDF'], Mix_Shader_001.inputs[1])
-        nt.links.new(Mix_Shader.outputs['Shader'], Mix_Shader_001.inputs[2])
+        nt.links.new(Geometry.outputs['Backfacing'], Mix_Shader_001.inputs['Factor'])
+        nt.links.new(Emission.outputs['Emission'], Mix_Shader_001.inputs[1])
+        nt.links.new(Transparent_BSDF_001.outputs['BSDF'], Mix_Shader_001.inputs[2])
         nt.links.new(Group_Input.outputs['Alpha'], Mix_Shader_002.inputs['Factor'])
         nt.links.new(Transparent_BSDF_002.outputs['BSDF'], Mix_Shader_002.inputs[1])
         nt.links.new(Mix_Shader_001.outputs['Shader'], Mix_Shader_002.inputs[2])

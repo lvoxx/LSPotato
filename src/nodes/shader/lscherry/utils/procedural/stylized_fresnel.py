@@ -49,11 +49,11 @@ class ShaderNodeCompiled_Stylized_Fresnel(ShaderNode):
         Fresnel.location = (516.58, 0.0)
 
         Geometry_001 = nt.nodes.new('ShaderNodeNewGeometry')
-        Geometry_001.location = (30.06, -262.89)
+        Geometry_001.location = (30.06, -258.89)
         Geometry_001.label = 'Flatten Normal'
 
         Bump = nt.nodes.new('ShaderNodeBump')
-        Bump.location = (32.38, -81.66)
+        Bump.location = (32.38, -77.66)
         Bump.invert = False
         Bump.inputs[0].default_value = 0.0
         Bump.inputs[1].default_value = 0.10000000149011612
@@ -61,7 +61,7 @@ class ShaderNodeCompiled_Stylized_Fresnel(ShaderNode):
         Bump.inputs[3].default_value = 1.0
 
         Mix_001 = nt.nodes.new('ShaderNodeMix')
-        Mix_001.location = (302.13, -39.93)
+        Mix_001.location = (302.13, -35.93)
         Mix_001.data_type = 'RGBA'
         Mix_001.factor_mode = 'UNIFORM'
         Mix_001.blend_type = 'MIX'
@@ -80,10 +80,10 @@ class ShaderNodeCompiled_Stylized_Fresnel(ShaderNode):
         Group_Output.is_active_output = True
 
         Geometry = nt.nodes.new('ShaderNodeNewGeometry')
-        Geometry.location = (29.55, -40.46)
+        Geometry.location = (29.55, -36.46)
 
         Mix = nt.nodes.new('ShaderNodeMix')
-        Mix.location = (266.66, -55.62)
+        Mix.location = (266.66, -51.62)
         Mix.data_type = 'RGBA'
         Mix.factor_mode = 'UNIFORM'
         Mix.blend_type = 'MIX'
@@ -98,7 +98,7 @@ class ShaderNodeCompiled_Stylized_Fresnel(ShaderNode):
         Mix.inputs[9].default_value = (0.0, 0.0, 0.0)
 
         Math = nt.nodes.new('ShaderNodeMath')
-        Math.location = (69.4, -254.66)
+        Math.location = (69.4, -250.66)
         Math.label = 'BackFace Fresnel'
         Math.operation = 'DIVIDE'
         Math.use_clamp = False

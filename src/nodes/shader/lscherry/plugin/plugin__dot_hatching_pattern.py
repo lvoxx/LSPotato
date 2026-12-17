@@ -142,8 +142,8 @@ class ShaderNodeCompiled_Plugin__Dot_Hatching_Pattern(ShaderNode):
         Toon_Style = nt.nodes.new('ShaderNodeGroup')
         Toon_Style.location = (118.34, 252.53)
         Toon_Style.node_tree = ensure_node_group('.lscherry.utils.ramp_style.Toon Style')
-        Toon_Style.inputs[0].default_value = False
-        Toon_Style.inputs[2].default_value = 0.0
+        Toon_Style.inputs[1].default_value = 1
+        Toon_Style.inputs[2].default_value = False
         Toon_Style.inputs[4].default_value = 0.800000011920929
         Toon_Style.inputs[5].default_value = 0.5
         Toon_Style.inputs[6].default_value = 0.5
@@ -210,7 +210,6 @@ class ShaderNodeCompiled_Plugin__Dot_Hatching_Pattern(ShaderNode):
         nt.links.new(Math_003.outputs['Value'], Mix.inputs[2])
         nt.links.new(Math.outputs['Value'], Mix.inputs[3])
         nt.links.new(Math_001.outputs['Value'], Toon_Style.inputs['Shading'])
-        nt.links.new(Group_Input.outputs['Toon Style'], Toon_Style.inputs['Toon Style'])
         nt.links.new(Map_Range.outputs['Result'], Math_003.inputs[0])
         nt.links.new(Group_Input.outputs['Dot Size'], Math_003.inputs[1])
         nt.links.new(Simple_Toon_Dot__Group_002.outputs['NdotL'], Math_001.inputs[1])
