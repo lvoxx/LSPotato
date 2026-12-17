@@ -38,21 +38,30 @@ def get_addon_prefs(context=None):
     return addon.preferences if addon else None
 
 
-def is_node_init_disabled(context=None):
-    """True when the user turned on "Skip Node Initialization" in preferences.
+# Last value the user set for "Skip Node Initialization" in THIS session (None =
+# never toggled). Safety net for the rare moment the preferences lookup below
+# cannot be resolved (e.g. a handler firing while the add-on entry is being
+# reloaded): the toggle must never silently fall back to "initialize".
+_session_skip = {"value": None}
 
-    Read live (not cached) by every load-time node handler, so the toggle takes
-    effect without a Blender restart. When on, the add-on must not touch the
-    open file's nodes: no restore of NodeUndefined shader nodes, no refresh of
-    stale generated shader trees, and no append/overwrite of the packed
-    geometry node library. Defaults to False when preferences can't be read, so
-    a transient lookup failure never silently disables initialization.
+
+def is_node_init_disabled(context=None):
+    """True when "Skip Node Initialization" is on.
+
+    Read live (never cached from a previous call) by every node-init entry point.
+    The preferences value is authoritative; only when it cannot be read at all
+    do we fall back to what the user last set in this session, and then to False
+    (a broken lookup on a never-toggled install must not disable the add-on).
     """
     try:
         prefs = get_addon_prefs(context)
-        return bool(prefs is not None and prefs.skip_node_init)
-    except Exception:
-        return False
+        if prefs is not None:
+            return bool(prefs.skip_node_init)
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger("LSPotato.AddonPrefs").warning(
+            "Could not read skip_node_init from preferences: %s", exc
+        )
+    return bool(_session_skip["value"])
 
 
 # ── Starter-pack gating ──────────────────────────────────────────────────────
@@ -160,6 +169,31 @@ def _on_starter_toggle(self, context):
         log.error("Failed to schedule geometry sync after starter toggle: %s", e)
 
 
+def _update_skip_node_init(self, context):
+    """Apply "Skip Node Initialization" immediately, like Dev Mode but live.
+
+    ON  -> detach the load-time node handlers and cancel their pending startup
+           timers, and unregister the LSCherry node library (node classes + Add
+           Shader menu) so its category is not initialized in the shader editor.
+           Nothing initializes, reconciles or checks geometry any more (not
+           even a "skipped" log line on every file open).
+    OFF -> re-attach them and register the node library again; the open file is
+           initialized again right away.
+    """
+    log = logging.getLogger("LSPotato.AddonPrefs")
+    _session_skip["value"] = bool(self.skip_node_init)
+    try:
+        from .. import sync_node_init_handlers
+        sync_node_init_handlers()
+    except Exception as e:  # defensive — never let a UI toggle raise
+        log.error("Failed to update node-init handlers after toggle: %s", e)
+    try:
+        from .. import refresh_node_library
+        refresh_node_library()
+    except Exception as e:  # defensive — never let a UI toggle raise
+        log.error("Failed to refresh node library after toggle: %s", e)
+
+
 def _update_debug_mode(self, context):
     from ..utils.logger import LSPotatoLogger
     level = logging.DEBUG if self.debug_mode else logging.INFO
@@ -182,12 +216,14 @@ class LSPotatoAddonPreferences(bpy.types.AddonPreferences):
     skip_node_init: bpy.props.BoolProperty(
         name="Skip Node Initialization",
         description=(
-            "Do not initialize any nodes in the open file: skip restoring and "
-            "refreshing the generated shader nodes and skip appending the packed "
-            "geometry node library when a file is opened. Takes effect immediately; "
-            "nodes already in the file are left untouched"
+            "Do not initialize any nodes: do not register the LSCherry node library "
+            "(its Add Shader category is hidden), and no restore/refresh of generated "
+            "shader nodes or append/sync of the packed geometry node library when a "
+            "file is opened. Takes effect immediately; nodes already in the file are "
+            "left untouched"
         ),
         default=False,
+        update=_update_skip_node_init,
     )  # type: ignore
 
     debug_mode: bpy.props.BoolProperty(
@@ -220,16 +256,11 @@ class LSPotatoAddonPreferences(bpy.types.AddonPreferences):
     def draw(self, context):
         layout = self.layout
 
-        # ── Top row: Dev Mode / Debug Mode ───────────────────────────────────
+        # ── Top row: Dev Mode / Debug Mode / Skip Node Initialization ────────
         row = layout.row()
         row.prop(self, "dev_mode")
         row.prop(self, "debug_mode")
-
-        layout.prop(
-            self, "skip_node_init",
-            toggle=True,
-            icon="CANCEL" if self.skip_node_init else "NODETREE",
-        )
+        row.prop(self, "skip_node_init")
 
         layout.separator()
 

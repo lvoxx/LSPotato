@@ -228,14 +228,20 @@ def ng_register(node_classes: list):
         except Exception as e:
             logger.error(f"node_info: cannot register menu '{cls.__name__}': {e}")
 
-    bpy.types.NODE_MT_add.append(_add_to_shader_add_menu)
+    try:
+        bpy.types.NODE_MT_add.append(_add_to_shader_add_menu)
+    except Exception as e:
+        logger.error(f"node_info: cannot append Add Shader menu entry: {e}")
 
 
 def ng_unregister():
     """Unregisters every menu. Call before unregistering the node classes."""
     global _registered_menu_classes
 
-    bpy.types.NODE_MT_add.remove(_add_to_shader_add_menu)
+    try:
+        bpy.types.NODE_MT_add.remove(_add_to_shader_add_menu)
+    except Exception as e:
+        logger.debug(f"node_info: Add Shader menu entry was not registered: {e}")
 
     for cls in reversed(_registered_menu_classes):
         try:

@@ -2,28 +2,49 @@
 Runtime geometry-node loader.
 
 Appends the shipped geometry node groups (geometry/library.blend) into the
-currently-open .blend, using geometry/hashes.json as the source of truth for
-each group's canonical hash:
+currently-open .blend and keeps them in step with the add-on version, using
+geometry/hashes.json as the manifest (group name -> shipped hash).
 
-    absent      → append
-    hash match  → skip (leave the user's file untouched)
-    hash differ → overwrite with the shipped version (append + user_remap so any
-                  Geometry-Nodes modifier still resolves), then reclaim the name
+Version tracking
+----------------
+Every group this loader installs is STAMPED with the manifest hash it was
+installed from (custom property ``lspotato_geo_hash``). On each file open:
 
-Legacy ``.00x`` duplicates (e.g. ``LS Outline And Rim.001`` sitting next to
-``LS Outline And Rim``) are stale copies of an *older* version that earlier
-libraries baked in. They are dropped from the manifest before classification
-(never appended/preserved) and any still-bound copy in the open file is migrated
-onto its canonical group, then removed — so objects pick up the current version
-instead of clinging to the outdated ``.001``.
+    absent                          -> append (+ stamp)
+    stamp == shipped hash           -> up to date, skip (no hashing at all)
+    stamp != shipped hash           -> a newer add-on shipped a new version:
+                                       replace in place (+ stamp)
+    no stamp (file from an older    -> compare the content hash once; equal
+    add-on)                            -> stamp & skip, different -> replace
+                                       (+ stamp, so it never happens again)
+
+The stamp, not a content hash recomputed at runtime, decides "is this current?".
+A recomputed hash depends on the Blender build that evaluates it (node
+definitions gain/lose properties between releases), so on a different Blender
+than the one that built hashes.json a perfectly current group could look stale
+and be rewritten on every open.
+
+Replacing a group (no ``.001`` copies, ever)
+--------------------------------------------
+The stale original is first renamed aside, so the incoming copy claims the
+canonical name directly instead of landing as ``name.001``. Then
+``old.user_remap(new)`` moves every user (modifiers, parent groups) over and the
+original is removed. If anything fails before the new copy is in place, the
+original gets its name back and the file is left exactly as it was.
+
+Legacy ``.00x`` duplicates (e.g. ``LS Outline And Rim.001`` next to
+``LS Outline And Rim``) left by older add-on versions are folded onto their
+canonical group on every init, so objects pick up the current version.
 
 The whole bring-in runs as ONE ``bpy.data.libraries.load`` call so shared nested
-dependencies are resolved once instead of being duplicated per parent. Applying
-modifiers onto objects is NOT done here — autosync owns that.
+dependencies are resolved once. Dependency copies that Blender still pulls in
+for groups we kept are folded back onto the existing group. Applying modifiers
+onto objects is NOT done here — autosync owns that.
 
-Guards (per spec):
-  * If library.blend or hashes.json is missing → skip silently (no raise).
-  * The bring-in retries up to 3 times before the groups are reported failed.
+Guards:
+  * Skip Node Initialization (preferences) on -> nothing is touched.
+  * library.blend or hashes.json missing -> skip silently (no raise).
+  * The bring-in retries once before the groups are reported failed.
 """
 
 from __future__ import annotations
@@ -44,8 +65,15 @@ _GEO_DIR      = os.path.dirname(os.path.abspath(__file__))
 _LIBRARY_PATH = os.path.join(_GEO_DIR, "library.blend")
 _HASHES_PATH  = os.path.join(_GEO_DIR, "hashes.json")
 
-_MAX_RETRIES = 1
-# _MAX_RETRIES = 3 # README: Retry disabled for now — the bring-in is usually unstable, will be fix later
+# A failed attempt rolls the file back (see _bring_in), so one retry is safe:
+# it can never leave a half-applied state behind.
+_MAX_RETRIES = 2
+
+# Custom property written on every group this loader installs: the manifest hash
+# it was installed from. Survives save/reload (ID property on the node group).
+_STAMP_KEY = "lspotato_geo_hash"
+# Suffix used to park a stale original while its replacement is appended.
+_ASIDE_SUFFIX = ".~old"
 # Blender appends a ".001"-style suffix when a datablock name collides.
 _DUP_SUFFIX_RE = re.compile(r"\.\d{3,}$")
 
@@ -128,6 +156,24 @@ def _gate_starter_packs(hashes: dict) -> dict:
     return gated
 
 
+def _local_group(name: str):
+    """The LOCAL node group called *name* (ignores groups linked from other files)."""
+    block = bpy.data.node_groups.get(name)
+    return block if block is not None and block.library is None else None
+
+
+def _same(a, b) -> bool:
+    """Datablock identity. Compares the underlying pointer, never wrapper objects."""
+    return a is not None and b is not None and a.as_pointer() == b.as_pointer()
+
+
+def _stamp(block, shipped_hash: str) -> None:
+    try:
+        block[_STAMP_KEY] = shipped_hash
+    except Exception as exc:  # noqa: BLE001 — a missing stamp only costs one re-check
+        logger.warning(f"Geometry: could not stamp '{block.name}': {exc}")
+
+
 def init_geometry_nodes() -> dict:
     """
     Ensure every shipped geometry node group exists in the current file at the
@@ -137,16 +183,17 @@ def init_geometry_nodes() -> dict:
 
         {
           "missing":     None | "<path>",   # set when an artifact is absent
-          "appended":    int,
-          "overwritten": int,
-          "skipped":     int,
+          "appended":    int,               # absent -> added
+          "overwritten": int,               # stale  -> replaced by the shipped version
+          "skipped":     int,               # already current (stamp or content match)
+          "stamped":     int,               # of "skipped": legacy groups newly stamped
           "failed":      int,
-          "migrated":    int,   # legacy '.00x' duplicates folded onto canonical
-          "disabled":    True,  # only present when Skip Node Initialization is on
+          "migrated":    int,               # legacy '.00x' duplicates folded onto canonical
+          "disabled":    True,              # only present when Skip Node Initialization is on
         }
     """
     result = {"missing": None, "appended": 0, "overwritten": 0,
-              "skipped": 0, "failed": 0, "migrated": 0}
+              "skipped": 0, "stamped": 0, "failed": 0, "migrated": 0}
 
     # ── Guard: user turned off node initialization in preferences ────────────
     # Checked here (not in each caller) so the load_post handler, the startup
@@ -189,23 +236,43 @@ def init_geometry_nodes() -> dict:
     # geometry behave exactly as before.
     hashes = _gate_starter_packs(hashes)
 
-    ng = bpy.data.node_groups
-
-    # Diagnostic: show what is in the file vs what we expect to reconcile.
-    existing_geo = sorted(b.name for b in ng if getattr(b, "type", None) == "GEOMETRY")
-    logger.info(f"Geometry init: in-file geo groups = {existing_geo}")
-    logger.info(f"Geometry init: canonical manifest = {sorted(hashes)}")
-
     # ── Classify each shipped group ──────────────────────────────────────────
     to_bring: list[str] = []        # names that are absent or stale
     old_blocks: dict = {}           # name → existing datablock to replace
     for name, shipped_hash in hashes.items():
-        existing = ng.get(name)
-        if existing is not None and getattr(existing, "type", None) == "GEOMETRY":
-            if hash_node_tree(existing) == shipped_hash:
-                result["skipped"] += 1
-                continue
-            old_blocks[name] = existing
+        existing = _local_group(name)
+        if existing is None:
+            to_bring.append(name)                         # absent → append
+            continue
+
+        if getattr(existing, "type", None) != "GEOMETRY":
+            # Something that is not a geometry group already owns this name.
+            # Appending would force a '.001' copy — refuse instead.
+            logger.warning(
+                f"Geometry: '{name}' exists as a {existing.type} node group; "
+                "cannot install the geometry group under that name. Skipped."
+            )
+            result["failed"] += 1
+            continue
+
+        stamp = existing.get(_STAMP_KEY)
+        if stamp == shipped_hash:
+            result["skipped"] += 1                        # current — nothing to do
+            continue
+
+        if stamp is None:
+            # Installed by an older add-on (no stamp). One-time content check;
+            # on a match we stamp so the group is never hashed again.
+            try:
+                if hash_node_tree(existing) == shipped_hash:
+                    _stamp(existing, shipped_hash)
+                    result["skipped"] += 1
+                    result["stamped"] += 1
+                    continue
+            except Exception as exc:  # noqa: BLE001 — treat as stale
+                logger.warning(f"Geometry: could not hash '{name}' ({exc}); replacing.")
+
+        old_blocks[name] = existing                       # stale → replace
         to_bring.append(name)
 
     # ── Bring in absent / stale groups (single batch), with retry ────────────
@@ -213,7 +280,7 @@ def init_geometry_nodes() -> dict:
         last_exc: Exception | None = None
         for attempt in range(1, _MAX_RETRIES + 1):
             try:
-                _bring_in(to_bring, old_blocks, hashes)
+                outcome = _bring_in(to_bring, old_blocks, hashes)
                 last_exc = None
                 break
             except Exception as exc:  # noqa: BLE001 — retried; reported below
@@ -228,7 +295,9 @@ def init_geometry_nodes() -> dict:
             return result
 
         for name in to_bring:
-            if name in old_blocks:
+            if name in outcome["failed"]:
+                result["failed"] += 1
+            elif name in old_blocks:
                 result["overwritten"] += 1
             else:
                 result["appended"] += 1
@@ -240,77 +309,182 @@ def init_geometry_nodes() -> dict:
     result["migrated"] = _migrate_legacy_duplicates(hashes)
     logger.info(
         "Geometry init done: appended=%(appended)d overwritten=%(overwritten)d "
-        "skipped=%(skipped)d migrated=%(migrated)d failed=%(failed)d" % result
+        "skipped=%(skipped)d (stamped=%(stamped)d) migrated=%(migrated)d "
+        "failed=%(failed)d" % result
     )
     return result
 
 
-def _bring_in(names: list[str], old_blocks: dict, hashes: dict) -> None:
+def _aside_name(name: str) -> str:
+    # Datablock names max out at 63 chars; keep the park name valid & unique-ish.
+    return f"{name[:63 - len(_ASIDE_SUFFIX)]}{_ASIDE_SUFFIX}"
+
+
+def _restore_names(asides: dict) -> None:
+    """Give parked originals their canonical name back (rollback)."""
+    for name, old in asides.items():
+        try:
+            if bpy.data.node_groups.get(name) is None or _same(bpy.data.node_groups.get(name), old):
+                old.name = name
+            else:
+                logger.warning(f"Geometry rollback: '{name}' is taken; '{old.name}' left parked.")
+        except Exception as exc:  # noqa: BLE001
+            logger.error(f"Geometry rollback of '{name}' failed: {exc}")
+
+
+def _remove_group(block) -> bool:
+    """Remove a node group, dropping its fake user first. True on success."""
+    ng = bpy.data.node_groups
+    try:
+        if block.use_fake_user:
+            block.use_fake_user = False
+        ng.remove(block)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        logger.error(f"Geometry: could not remove '{block.name}': {exc}")
+        return False
+
+
+def _bring_in(names: list[str], old_blocks: dict, hashes: dict) -> dict:
     """
     Append *names* from the shipped library in a single load, then reconcile:
-      1. redirect & reclaim each requested name (overwrites keep modifier refs),
-      2. fold away any duplicate dependency that was pulled for a kept group.
+      1. stale originals are parked under a temporary name FIRST, so each
+         incoming copy takes the canonical name directly (no '.001'),
+      2. every user of a parked original is redirected to the new copy, the
+         original is removed, and the new copy is stamped with its shipped hash,
+      3. any duplicate dependency Blender pulled in for a group we KEPT is
+         folded back onto the existing group.
 
-    Raises GeometryAppendException if a requested name is not in the library.
+    Returns ``{"failed": set[str]}`` — names that could not be installed (their
+    original, if any, is restored untouched).
+
+    Raises (after rolling back the renames) if the library load itself fails or a
+    requested name is not in library.blend, so the caller can retry cleanly.
     """
     ng = bpy.data.node_groups
-    before_ids = {id(b) for b in ng}
 
-    with bpy.data.libraries.load(_LIBRARY_PATH, link=False) as (data_from, data_to):
-        lib_groups = set(data_from.node_groups)
-        available  = [n for n in names if n in lib_groups]
-        missing    = [n for n in names if n not in lib_groups]
-        # Assign a COPY of the name list. At context-manager exit Blender rewrites
-        # the assigned list IN PLACE, replacing each name string with the loaded
-        # datablock. Assigning `available` directly would therefore mutate
-        # `available` itself into a list of datablocks, and the rename below
-        # (`incoming.name = name`) would assign a datablock to .name and raise
-        # "GeometryNodeTree.name expected a string type, not GeometryNodeTree".
-        data_to.node_groups = list(available)
+    # 1. Park stale originals so the canonical name is free for the new copy.
+    asides: dict = {}
+    for name, old in old_blocks.items():
+        old.name = _aside_name(name)
+        asides[name] = old
+
+    # Local names present BEFORE the load (parked names included). New datablocks
+    # are recognised by NAME: Blender never hands a new block a name that is in
+    # use, so "name not in this set" is exactly "created by this load". (Python
+    # object identity / id() is not reliable for bpy datablocks.)
+    before_names = {b.name for b in ng if b.library is None}
+
+    try:
+        with bpy.data.libraries.load(_LIBRARY_PATH, link=False) as (data_from, data_to):
+            lib_groups = set(data_from.node_groups)
+            available  = [n for n in names if n in lib_groups]
+            missing    = [n for n in names if n not in lib_groups]
+            # Assign a COPY of the name list: at context-manager exit Blender
+            # rewrites the assigned list IN PLACE, replacing each name string
+            # with the loaded datablock.
+            data_to.node_groups = [] if missing else list(available)
+    except Exception:
+        _restore_names(asides)
+        raise
 
     if missing:
+        _restore_names(asides)
         raise GeometryAppendException(
             missing[0],
             f"{len(missing)} group(s) not present in library.blend: {missing}",
         )
 
-    # `available` is still the list of requested NAMES (strings); the loaded
-    # datablocks come from data_to.node_groups, in the same order.
-    requested_blocks = list(data_to.node_groups)
-    requested_ids = {id(b) for b in requested_blocks if b is not None}
+    incoming = dict(zip(available, list(data_to.node_groups)))
+    incoming_ptrs = {b.as_pointer() for b in incoming.values() if b is not None}
+    # Snapshot dependency copies NOW, before any rename/remove changes the set.
+    extras = [
+        b for b in ng
+        if b.library is None
+        and b.name not in before_names
+        and b.as_pointer() not in incoming_ptrs
+    ]
 
-    # 1. Reconcile each requested group. Each group is reconciled in its own
-    #    try/except so a single failure (e.g. a rename clash or a remove that
-    #    trips on an unexpected user) is isolated and logged instead of aborting
-    #    the whole batch — that abort was why a newer library could fail to reach
-    #    an already-open working file: one stale group's hiccup left every other
-    #    overwrite unapplied.
-    for name, incoming in zip(available, requested_blocks):
-        if incoming is None:                      # group failed to load — skip
+    failed: set = set()
+
+    # 2. Reconcile each requested group in isolation.
+    for name, new in incoming.items():
+        old = asides.get(name)
+        try:
+            if new is None:                                   # load failed for this one
+                raise RuntimeError("datablock did not load")
+            if new.name != name:
+                # The canonical name is held by something we must not touch.
+                raise RuntimeError(f"canonical name taken (got '{new.name}')")
+
+            if old is not None:
+                if old.use_fake_user:
+                    new.use_fake_user = True                  # preserve user intent
+                old.user_remap(new)                           # modifiers, parent groups…
+                if not _remove_group(old):
+                    logger.warning(f"Geometry: replaced '{name}', parked original kept as '{old.name}'.")
+            _stamp(new, hashes[name])
+        except Exception as exc:  # noqa: BLE001 — isolate per group
+            logger.error(f"Geometry: could not install '{name}': {exc}")
+            failed.add(name)
+            if new is not None and not _same(new, old):
+                new_still_unused = new.users == 0
+                if new_still_unused:
+                    _remove_group(new)                        # never leave a 'name.001'
+            if old is not None:
+                _restore_names({name: old})                   # original back, untouched
+
+    # 3. Fold dependency copies pulled in for groups we KEPT onto the kept group.
+    for dup in extras:
+        try:
+            base = _base_name(dup.name)
+            if base == dup.name:
+                continue                                      # new dependency, not a copy
+            kept = _local_group(base)
+            if kept is None or _same(kept, dup) or kept.type != dup.type:
+                continue                                      # nothing to fold onto
+            dup.user_remap(kept)
+            _remove_group(dup)
+        except Exception as exc:  # noqa: BLE001
+            logger.error(f"Geometry: could not fold dependency copy: {exc}")
+
+    _drop_library_reference()
+    return {"failed": failed}
+
+
+def _library_in_use(lib) -> bool:
+    """True if any datablock in the file is still linked from *lib*."""
+    for attr in dir(bpy.data):
+        if attr.startswith("_"):
             continue
         try:
-            old = old_blocks.get(name)
-            if old is not None and old is not incoming:
-                old.user_remap(incoming)          # redirect modifiers/parents
-                ng.remove(old)
-                incoming.name = name              # reclaim the canonical name
-            elif incoming.name != name:
-                incoming.name = name              # fresh append landed as name.00x
-        except Exception as exc:                  # noqa: BLE001 — isolate per group
-            logger.error(f"Geometry: could not reconcile '{name}': {exc}")
+            coll = getattr(bpy.data, attr)
+            if isinstance(coll, (str, bytes)) or not hasattr(coll, "__iter__"):
+                continue
+            for idb in coll:
+                if getattr(idb, "library", None) == lib:
+                    return True
+        except Exception:  # noqa: BLE001 — non-ID attributes (functions, props)
+            continue
+    return False
 
-    # 2. Fold away duplicate dependencies pulled for groups we KEPT.
-    #    Any new datablock that wasn't one of the requested blocks and whose base
-    #    name is an existing shipped group is an unintended dependency copy.
-    new_blocks = [b for b in ng if id(b) not in before_ids and id(b) not in requested_ids]
-    for dup in new_blocks:
-        base = _base_name(dup.name)
-        if base not in hashes:
-            continue                              # genuinely new dependency — keep
-        kept = ng.get(base)
-        if kept is not None and kept is not dup:
-            dup.user_remap(kept)
-            ng.remove(dup)
+
+def _drop_library_reference() -> None:
+    """
+    Remove the Library datablock Blender leaves behind after an append.
+
+    It points at the add-on's absolute install path and would otherwise linger
+    in the user's file. Only an entry for our own library.blend that nothing is
+    linked from is removed; real linked-library setups are never touched.
+    """
+    try:
+        ours = os.path.normcase(os.path.abspath(_LIBRARY_PATH))
+        for lib in list(bpy.data.libraries):
+            path = os.path.normcase(os.path.abspath(bpy.path.abspath(lib.filepath)))
+            if path == ours and not _library_in_use(lib):
+                bpy.data.libraries.remove(lib)
+    except Exception as exc:  # noqa: BLE001 — cosmetic cleanup, never fatal
+        logger.debug(f"Geometry: library reference cleanup skipped: {exc}")
 
 
 def _migrate_legacy_duplicates(hashes: dict) -> int:
@@ -318,36 +492,38 @@ def _migrate_legacy_duplicates(hashes: dict) -> int:
     Repoint every user of a legacy ``.00x`` duplicate geometry group onto the
     canonical group, then remove the duplicate once nothing references it.
 
-    Fixes files an older library polluted: an object whose Geometry-Nodes
-    modifier (or a parent group) still points at e.g. ``LS Outline And Rim.001``
-    is migrated to ``LS Outline And Rim`` so it picks up the current version.
-    user_remap moves ALL users (modifiers, parent groups, fake users), so after
-    it the duplicate is unused and safe to delete.
+    Fixes files an older add-on version polluted: an object whose
+    Geometry-Nodes modifier (or a parent group) still points at e.g.
+    ``LS Outline And Rim.001`` is migrated to ``LS Outline And Rim`` so it picks
+    up the current version. user_remap moves all users (modifiers, parent
+    groups), so afterwards the duplicate is unused and safe to delete.
 
-    Only GEOMETRY groups whose stripped base name is a canonical shipped group
-    (a key of *hashes*) are touched, and the duplicate is removed only when it
-    has zero remaining users — i.e. after verifying nothing still uses it.
-    Returns the number of duplicates removed.
+    Only local GEOMETRY groups whose stripped base name is a canonical shipped
+    group (a key of *hashes*) are touched, and the duplicate is removed only
+    when it has zero remaining users. Returns the number of duplicates removed.
     """
     ng = bpy.data.node_groups
     canonical_names = {n for n in hashes if _base_name(n) == n}
     removed = 0
 
     for block in list(ng):
-        if getattr(block, "type", None) != "GEOMETRY":
+        try:
+            if block.library is not None or getattr(block, "type", None) != "GEOMETRY":
+                continue
+            base = _base_name(block.name)
+            if base == block.name or base not in canonical_names:
+                continue                              # not a recognised '.00x' dup
+            canonical = _local_group(base)
+            if canonical is None or _same(canonical, block):
+                continue                              # no canonical to migrate onto
+        except ReferenceError:                        # removed earlier in this loop
             continue
-        base = _base_name(block.name)
-        if base == block.name or base not in canonical_names:
-            continue                              # not a recognised '.00x' dup
-        canonical = ng.get(base)
-        if canonical is None or canonical is block:
-            continue                              # no canonical to migrate onto
 
         dup_name = block.name
         try:
             block.user_remap(canonical)
             if block.use_fake_user:
-                block.use_fake_user = False       # drop the fake user too
+                block.use_fake_user = False           # drop the fake user too
             if block.users == 0:
                 ng.remove(block)
                 removed += 1
@@ -397,6 +573,8 @@ def trigger_geometry_sync():
     geometry groups are brought into the open file without reopening it. Reuses
     the deferred-init timer, so it is a no-op when an init is already pending.
     """
+    if _node_init_disabled():
+        return                                  # nothing to sync while init is off
     try:
         if not bpy.app.timers.is_registered(_deferred_init):
             bpy.app.timers.register(_deferred_init, first_interval=0.1)

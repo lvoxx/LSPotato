@@ -263,7 +263,7 @@ unregister_restore_handler()  # removes from load_post
 
 **File:** [src/nodes/geometry/hashing.py](../src/nodes/geometry/hashing.py)
 
-Provides a stable MD5 hash of a node tree's content so the loader can decide whether to overwrite an existing group.
+Provides a stable MD5 hash of a node tree's content. `hashes.json` is built from it at CodeGen time; the runtime loader uses the **shipped** hash as a version number for each group (it does not recompute hashes to decide what is current — see 4.2).
 
 #### Key functions
 
@@ -277,7 +277,9 @@ Provides a stable MD5 hash of a node tree's content so the loader can decide whe
 
 This module has **no `bpy` imports at module level** — it is safe to unit-test without a running Blender instance.
 
-The NodeCodeGen writes a `hashes.json` file alongside `library.blend` at CodeGen time using the same `hash_node_tree` function. The runtime loader reads `hashes.json` to compare against the live file.
+The NodeCodeGen writes a `hashes.json` file alongside `library.blend` at CodeGen time using the same `hash_node_tree` function.
+
+> **Known limits of the hash:** it covers nodes, node properties, socket defaults and links (recursing into nested groups) but **not the group interface** (the Group Input/Output sockets list, their defaults/min/max/description). An interface-only edit therefore does not change the hash and will not ship as an update until some node content changes too. The hash can also differ between Blender builds, which is why the loader no longer relies on recomputing it (4.2).
 
 ---
 
@@ -285,25 +287,46 @@ The NodeCodeGen writes a `hashes.json` file alongside `library.blend` at CodeGen
 
 **File:** [src/nodes/geometry/loader.py](../src/nodes/geometry/loader.py)
 
-Ensures the shipped geometry node groups exist in `bpy.data.node_groups` at the correct version, appending or overwriting from `library.blend` as needed.
+Ensures the shipped geometry node groups exist in `bpy.data.node_groups` at the version this add-on ships, appending or replacing from `library.blend` as needed.
+
+#### Version stamp
+
+Every group the loader installs gets a custom property `lspotato_geo_hash` holding the `hashes.json` value it was installed from. The stamp — not a hash recomputed at runtime — decides whether a group is current. (A recomputed hash depends on the Blender build that evaluates it, so on another Blender a current group could look stale and be rewritten on every file open.)
 
 #### `init_geometry_nodes()`
 
-Main entry point. Loads `hashes.json`, collects the names of all shipped groups, queries which are absent or hash-mismatched, and calls `_bring_in()` for those groups.
+Main entry point. Loads `hashes.json`, then classifies each shipped group:
+
+| In the open file | Action |
+|---|---|
+| absent | append, stamp |
+| stamp == shipped hash | current — skip (no hashing) |
+| stamp != shipped hash | the add-on shipped a new version — replace, stamp |
+| no stamp (file from an older add-on) | hash content once: equal → stamp & skip; different → replace, stamp |
+| name held by a non-geometry group | refused and counted as failed (never creates a `.001`) |
+
+Then calls `_bring_in()` for the absent/stale groups and finally `_migrate_legacy_duplicates()`. Once a group is stamped, later opens do nothing for it, so the result is stable across saves, reopens and Blender versions.
 
 #### `_bring_in(names, old_blocks, hashes)`
 
-1. Appends the named groups from `library.blend` using `bpy.ops.wm.append(...)`.
-2. For each name:
-   - **Absent:** the appended block is the canonical version, used as-is.
-   - **Hash mismatch (stale):** calls `old_block.user_remap(new_block)` to redirect all modifier/node references to the new version, then removes the old block.
-   - **Hash match:** removes the newly appended duplicate, leaving the user's version untouched.
+One `bpy.data.libraries.load(link=False)` call for all absent/stale groups:
+
+1. Stale originals are **renamed aside** (`<name>.~old`) before the load, so each incoming copy takes the canonical name directly — no `name.001` is ever produced.
+2. Each incoming group: fake-user preserved, `old.user_remap(new)` redirects every modifier/parent-group reference, the parked original is removed, the new group is stamped. Each group is handled in its own `try`, and a group that cannot be installed has its original restored untouched.
+3. Dependency copies Blender pulled in for groups that were *kept* (recognised by name, not Python object identity) are remapped onto the existing group and removed.
+4. The `Library` datablock Blender leaves behind (it points at the add-on install path) is removed when nothing is linked from it.
+
+If the load itself fails (or a requested name is not in the library) all renames are rolled back before the error propagates, so the one retry (`_MAX_RETRIES = 2`) starts from the untouched file.
+
+#### `_migrate_legacy_duplicates(hashes)`
+
+Runs on every init. Local geometry groups named `<canonical>.00x` (left by older add-on versions) are remapped onto the canonical group and removed once unused.
 
 #### `geometry_load_post(dummy)` — `load_post` handler
 
 Calls `init_geometry_nodes()` on every file open. Silent on errors — never raises.
 
-Guard conditions: skips silently if `library.blend` or `hashes.json` is missing (e.g., development build without a CodeGen library). It also returns immediately (result has `"disabled": True`) when **Skip Node Initialization** is on in the add-on preferences — this covers the load handler, the startup one-shot and the starter-pack toggle's `trigger_geometry_sync()`. The same switch (`is_node_init_disabled()` in `features/addon_preferences.py`, read live) also gates `reconcile_shader_nodes()` and `restore_undefined_nodes`.
+Guard conditions: skips silently if `library.blend` or `hashes.json` is missing (e.g., development build without a CodeGen library). While **Skip Node Initialization** is on the handler is not attached at all (`sync_node_init_handlers()` in `__init__.py` detaches/attaches the restore, reconcile and geometry handlers and cancels their startup timers; it runs at `register()` and from the preference's update callback). The same preference also stops the LSCherry node library from being registered at all (`_register_node_library()` in `__init__.py` is a no-op while it is on, and the toggle calls `refresh_node_library()` to tear the menu down/re-register it live), so the LSCherry category does not appear in the shader editor's Add menu. As a second line of defence `init_geometry_nodes()` also returns immediately (result has `"disabled": True`), and the same check — `is_node_init_disabled()` in `features/addon_preferences.py`, preference first, last in-session value as fallback — gates `reconcile_shader_nodes()`, `restore_undefined_nodes` and `trigger_geometry_sync()`.
 
 #### Registration
 
